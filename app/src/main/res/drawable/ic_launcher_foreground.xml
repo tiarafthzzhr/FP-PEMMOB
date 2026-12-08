@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon sementara: pin lokasi putih dengan titik oranye. Akan dipoles di Fase 9. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,30C44.06,30 36,38.06 36,48C36,61.5 54,80 54,80C54,80 72,61.5 72,48C72,38.06 63.94,30 54,30Z" />
+    <path
+        android:fillColor="#FFF97316"
+        android:pathData="M54,48m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+</vector>

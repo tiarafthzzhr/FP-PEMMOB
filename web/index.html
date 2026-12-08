@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff5f9">
+<meta name="description" content="SnapMap: jurnal foto perjalanan yang menempelkan setiap jepretan ke peta.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SnapMap">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SnapMap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <section class="tab on" id="tab-map">
+    <div id="map"></div>
+    <div class="chips" id="chips"></div>
+    <div class="banner ol" id="banner" hidden></div>
+    <div class="mascot" id="mascot"><svg viewBox="0 0 74 84" aria-hidden="true"><use href="#snappy"/></svg><div class="bubble" id="say">Haii! Memuat jurnalmu…</div></div>
+    <div class="fabs">
+      <button class="btn w fab" id="btnLocate" aria-label="Lokasi saya">🎯</button>
+      <button class="btn fab big" id="btnAdd" aria-label="Tambah foto">📷</button>
+    </div>
+    <div class="sheet" id="sheet"></div>
+  </section>
+  <section class="tab" id="tab-trips"><div class="pad" id="tripsBody"></div></section>
+  <section class="tab" id="tab-settings"><div class="pad" id="settingsBody"></div></section>
+  <nav id="nav">
+    <button class="on" data-tab="map"><b>🗺️</b>Peta</button>
+    <button data-tab="trips"><b>🎒</b>Trip</button>
+    <button data-tab="settings"><b>⚙️</b>Atur</button>
+  </nav>
+</div>
+<div id="layers"></div>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="filePick" accept="image/*" class="vh" tabindex="-1" aria-hidden="true">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="snappy" stroke="#5a2346" stroke-width="3" stroke-linejoin="round">
+    <ellipse cx="37" cy="80" rx="18" ry="3" fill="rgba(0,0,0,.2)" stroke="none"/>
+    <path d="M27 70l-4 8M47 70l4 8" stroke-linecap="round"/>
+    <path d="M37 76C20 58 8 46 8 31a29 29 0 0 1 58 0c0 15-12 27-29 45z" fill="#ff6fae"/>
+    <path d="M16 22a24 24 0 0 1 14-12" stroke="#fff" stroke-linecap="round" fill="none" opacity=".7"/>
+    <path d="M50 8l-10-6v12zM50 8l10-6v12z" fill="#ff3d8b"/><circle cx="50" cy="8" r="3.5" fill="#ffc2dc"/>
+    <circle cx="37" cy="31" r="15" fill="#fff"/><circle cx="37" cy="31" r="8" fill="#5a2346"/><circle cx="40" cy="28" r="3" fill="#fff" stroke="none"/>
+    <path d="M26 18l-3-4M31 15l-1-4M37 14v-4" stroke-linecap="round" stroke-width="2.5"/>
+    <circle cx="18" cy="44" r="4" fill="#ff3d8b" stroke="none" opacity=".8"/><circle cx="56" cy="44" r="4" fill="#ff3d8b" stroke="none" opacity=".8"/>
+    <path d="M31 51q6 5 12 0" fill="none" stroke-linecap="round"/>
+  </g>
+</defs></svg>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

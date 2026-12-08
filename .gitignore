@@ -1,0 +1,23 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# cache Kotlin & setelan editor pribadi
+.kotlin/
+.vscode/
+# konfigurasi MCP lokal (berisi path SDK di laptop ini)
+.mcp.json
+
+# web (Vercel & secret lokal)
+web/.vercel/
+web/.env*
+.env*

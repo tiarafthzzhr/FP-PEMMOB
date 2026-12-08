@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SnapMap</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_map">Peta</string>
+    <string name="nav_trips">Trip</string>
+    <string name="nav_stats">Statistik</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <!-- Umum -->
+    <string name="app_version">SnapMap • Versi %1$s</string>
+
+    <!-- Peta -->
+    <string name="map_hint">Foto-fotomu akan muncul sebagai pin di peta ini.</string>
+    <string name="fab_camera">Ambil Foto</string>
+    <string name="fab_gallery">Impor dari galeri</string>
+    <string name="map_saved">Entri tersimpan 🎉</string>
+    <string name="map_saved_with_place">Tersimpan di %1$s 🎉</string>
+    <string name="map_import_failed">Foto dari galeri gagal diimpor. Coba foto lain.</string>
+    <string name="map_location_unavailable">Lokasi belum bisa didapat. Pastikan GPS aktif dan izin lokasi diberikan.</string>
+    <string name="map_my_location">Lokasi saya</string>
+    <string name="map_filter_all">Semua</string>
+    <string name="map_open_detail">Lihat detail</string>
+    <string name="map_osm_attribution">© OpenStreetMap contributors</string>
+
+    <!-- Bagikan jurnal (polaroid / poster rute) -->
+    <string name="share_title">Bagikan Jurnal</string>
+    <string name="share_subtitle">Pilih bentuk kartu untuk \"%1$s\", lalu kirim ke medsos atau simpan di HP.</string>
+    <string name="share_polaroid_title">Kartu Polaroid</string>
+    <string name="share_polaroid_desc">Foto dalam bingkai polaroid lengkap dengan judul, lokasi, dan tanggal.</string>
+    <string name="share_map_entry_title">Poster Lokasi</string>
+    <string name="share_map_entry_desc">Foto besar plus peta titik lokasi pemotretan, pas untuk story.</string>
+    <string name="share_map_trip_title">Poster Rute</string>
+    <string name="share_map_trip_desc">Rute perjalanan ala Google Maps: pin bernomor, foto tiap tempat, dan statistik.</string>
+    <string name="share_original_title">Foto Asli</string>
+    <string name="share_original_desc">Kirim file foto aslinya tanpa bingkai.</string>
+    <string name="share_no_location">Butuh minimal satu foto yang punya lokasi.</string>
+    <string name="share_map_hint">Geser dan zoom peta sampai pas, lalu buat poster.</string>
+    <string name="share_follow_roads">Ikuti jalan (online)</string>
+    <string name="share_follow_roads_desc">Rute dihitung server OSRM. Matikan untuk garis lurus antar titik.</string>
+    <string name="share_route_fallback">Rute jalan tidak tersedia (offline?), dipakai garis lurus.</string>
+    <string name="share_make_poster">Buat poster</string>
+    <string name="share_rendering">Menyiapkan gambar…</string>
+    <string name="share_send">Bagikan</string>
+    <string name="share_save">Simpan ke HP</string>
+    <string name="share_saved">Tersimpan di galeri (Pictures/SnapMap)</string>
+    <string name="share_failed">Gagal membuat atau menyimpan gambar</string>
+    <string name="share_permission_denied">Izin penyimpanan ditolak</string>
+    <string name="share_edit_map">Atur ulang peta</string>
+    <string name="share_change_format">Ganti bentuk</string>
+    <string name="share_footer">SnapMap · Jurnal Perjalanan</string>
+    <string name="share_more_places">+%1$d tempat lainnya</string>
+    <string name="share_places_count">%1$d foto perjalanan</string>
+    <string name="share_text">%1$s 📍 dibagikan dari SnapMap</string>
+    <string name="trip_share">Bagikan trip</string>
+
+    <!-- Detail entri -->
+    <string name="detail_untitled">Momen tanpa judul</string>
+    <string name="detail_share">Bagikan</string>
+    <string name="detail_edit">Edit</string>
+    <string name="detail_delete">Hapus</string>
+    <string name="detail_delete_title">Hapus entri ini?</string>
+    <string name="detail_delete_body">Foto dan catatannya akan dihapus permanen dari perangkat.</string>
+    <string name="detail_mood">%1$s Merasa %2$s</string>
+    <string name="detail_direction">Menghadap %1$s</string>
+    <string name="detail_trip">Trip: %1$s</string>
+    <string name="detail_show_on_map">Buka di peta</string>
+    <string name="light_dim">Cahaya redup (malam / dalam ruangan)</string>
+    <string name="light_normal">Cahaya normal (teduh / berawan)</string>
+    <string name="light_bright">Cahaya terang (siang cerah)</string>
+
+    <!-- Pemilih lokasi -->
+    <string name="picker_title">Pilih lokasi foto</string>
+    <string name="picker_hint">Geser peta sampai pin berada di lokasi foto.</string>
+    <string name="picker_confirm">Gunakan lokasi ini</string>
+    <string name="editor_pick_on_map">Pilih di peta</string>
+    <string name="editor_tags_label">Tag</string>
+    <string name="editor_ai_labeling">✨ AI sedang mengenali foto…</string>
+    <string name="editor_no_tags">Belum ada tag. Tambahkan tag sendiri di bawah.</string>
+    <string name="editor_add_tag_hint">Tambah tag, mis. kuliner</string>
+    <string name="editor_add_tag">Tambah tag</string>
+    <string name="editor_remove_tag">Hapus tag</string>
+    <string name="chip_tag">🏷️ %1$s</string>
+    <string name="editor_ai_button">✨ Buatkan dengan AI</string>
+    <string name="editor_ai_generating">AI sedang menulis…</string>
+    <string name="editor_ai_done">Judul &amp; catatan dibuat oleh AI ✨</string>
+
+    <!-- Error AI -->
+    <string name="ai_error_no_key">API key Gemini belum diisi di local.properties.</string>
+    <string name="ai_error_disabled">Fitur AI cloud dimatikan di Pengaturan.</string>
+    <string name="ai_error_offline">Tidak ada koneksi internet. Coba lagi nanti.</string>
+    <string name="ai_error_invalid_key">API key Gemini tidak valid atau ditolak.</string>
+    <string name="ai_error_rate_limit">Kuota AI sedang penuh. Tunggu sebentar lalu coba lagi.</string>
+    <string name="ai_error_bad_response">Jawaban AI tidak bisa dibaca. Coba lagi.</string>
+    <string name="ai_error_timeout">AI terlalu lama merespons. Coba lagi.</string>
+    <string name="ai_error_unknown">Terjadi kesalahan pada AI. Coba lagi.</string>
+
+    <!-- Umum -->
+    <string name="action_close">Tutup</string>
+    <string name="action_back">Kembali</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_undo">Batalkan</string>
+    <string name="open_settings">Buka Pengaturan</string>
+
+    <!-- Onboarding -->
+    <string name="onb_title_1">Abadikan momen</string>
+    <string name="onb_body_1">Setiap foto otomatis menyimpan lokasi, arah hadap kamera, dan waktunya. Jurnal perjalananmu jadi lengkap tanpa repot.</string>
+    <string name="onb_title_2">Lihat di peta</string>
+    <string name="onb_body_2">Semua momen tampil sebagai pin di peta, dikelompokkan per trip lengkap dengan rute perjalananmu.</string>
+    <string name="onb_title_3">Biarkan AI membantu menulis jurnal</string>
+    <string name="onb_body_3">AI mengenali isi foto dan membantu membuat draf catatan perjalanan dalam Bahasa Indonesia.</string>
+    <string name="onb_skip">Lewati</string>
+    <string name="onb_next">Lanjut</string>
+    <string name="onb_allow">Izinkan Akses</string>
+
+    <!-- Permission -->
+    <string name="perm_allow">Izinkan</string>
+    <string name="perm_later">Nanti saja</string>
+    <string name="perm_camera_title">Akses Kamera</string>
+    <string name="perm_camera_rationale">SnapMap butuh kamera untuk memotret momen perjalananmu langsung dari aplikasi.</string>
+    <string name="perm_location_title">Akses Lokasi</string>
+    <string name="perm_location_rationale">Lokasi dipakai untuk menandai setiap foto di peta dan menampilkan nama tempatnya. Lokasi hanya diambil saat kamu memotret atau saat trip berjalan.</string>
+    <string name="perm_activity_title">Aktivitas Fisik</string>
+    <string name="perm_activity_rationale">Izin ini dipakai untuk menghitung langkah kakimu selama trip berlangsung.</string>
+    <string name="perm_notif_title">Notifikasi</string>
+    <string name="perm_notif_rationale">Notifikasi menampilkan status trip yang sedang berjalan dan mengingatkanmu saat tiba di tempat baru.</string>
+
+    <!-- Kamera -->
+    <string name="camera_shutter">Ambil foto</string>
+    <string name="camera_flip">Ganti kamera</string>
+    <string name="camera_flash">Flash</string>
+    <string name="camera_capture_failed">Gagal mengambil foto. Coba lagi.</string>
+    <string name="camera_permission_needed">Izin kamera dibutuhkan untuk mengambil foto.</string>
+    <string name="gps_accurate">GPS akurat (±%1$d m)</string>
+    <string name="gps_ready">GPS siap</string>
+    <string name="gps_searching">Mencari lokasi…</string>
+    <string name="gps_unavailable">Lokasi tidak tersedia</string>
+
+    <!-- Editor entri -->
+    <string name="editor_new_title">Entri Baru</string>
+    <string name="editor_edit_title">Edit Entri</string>
+    <string name="editor_photo_preview">Pratinjau foto</string>
+    <string name="editor_place_unknown">Nama tempat tidak ditemukan</string>
+    <string name="editor_no_location">Lokasi tidak tersedia</string>
+    <string name="editor_use_current_location">Pakai lokasi saat ini</string>
+    <string name="editor_location_failed">Lokasi belum bisa didapat. Pastikan GPS aktif dan izin lokasi diberikan.</string>
+    <string name="editor_title_label">Judul</string>
+    <string name="editor_title_hint">Contoh: Senja di Kota Lama</string>
+    <string name="editor_note_label">Catatan</string>
+    <string name="editor_note_hint">Ceritakan momen ini…</string>
+    <string name="editor_mood_label">Bagaimana perasaanmu?</string>
+    <string name="editor_save">Simpan</string>
+    <string name="editor_save_failed">Gagal menyimpan entri. Coba lagi.</string>
+    <string name="editor_photo_required">Foto tidak ditemukan. Ambil foto ulang.</string>
+    <string name="editor_discard_title">Buang foto ini?</string>
+    <string name="editor_discard_body">Foto dan catatan yang belum disimpan akan dihapus.</string>
+    <string name="editor_discard_edit_title">Buang perubahan?</string>
+    <string name="editor_discard_edit_body">Perubahan yang belum disimpan akan hilang.</string>
+    <string name="editor_discard_confirm">Buang</string>
+    <string name="editor_keep_editing">Lanjut edit</string>
+
+    <!-- Mood -->
+    <string name="mood_senang">Senang</string>
+    <string name="mood_santai">Santai</string>
+    <string name="mood_takjub">Takjub</string>
+    <string name="mood_lelah">Lelah</string>
+    <string name="mood_sedih">Sedih</string>
+
+    <!-- Notifikasi -->
+    <string name="notif_channel_trip">Trip berjalan</string>
+    <string name="notif_channel_trip_desc">Status trip aktif: langkah dan jumlah foto.</string>
+    <string name="notif_channel_reminder">Pengingat</string>
+    <string name="notif_channel_reminder_desc">Pengingat saat tiba di tempat baru.</string>
+    <string name="notif_trip_title">Trip: %1$s</string>
+    <string name="notif_trip_text">%1$d langkah • %2$d foto</string>
+    <string name="notif_reminder_title">Tempat baru nih! 📸</string>
+    <string name="notif_reminder_text">Kamu sudah sampai di tempat baru. Abadikan momennya?</string>
+    <string name="notif_reminder_text_place">Kamu sedang di %1$s. Abadikan momennya?</string>
+
+    <!-- Kompas & sensor -->
+    <string name="compass_calibrate">Kompas kurang akurat — gerakkan HP membentuk angka 8</string>
+    <string name="compass_unavailable">Kompas tidak tersedia</string>
+    <string name="compass_qibla">Kiblat</string>
+    <string name="map_facing_title">%1$d foto menghadap titik ini</string>
+    <string name="map_facing_empty">Belum ada foto yang menghadap titik ini. Tekan lama titik lain di peta.</string>
+    <string name="chip_direction">🧭 %1$s</string>
+    <string name="chip_place">📍 %1$s</string>
+    <string name="chip_light">☀️ %1$s</string>
+    <string name="light_short_dim">Redup</string>
+    <string name="light_short_normal">Normal</string>
+    <string name="light_short_bright">Terang</string>
+
+    <!-- Trip -->
+    <string name="trips_header_title">Trip Kamu</string>
+    <string name="trips_header_subtitle">Kumpulkan momen per perjalanan</string>
+    <string name="trip_start">Mulai Trip</string>
+    <string name="trip_start_dialog_title">Mulai trip baru</string>
+    <string name="trip_name_label">Nama trip</string>
+    <string name="trip_name_hint">Contoh: Jelajah Kota Lama</string>
+    <string name="trip_desc_label">Deskripsi (opsional)</string>
+    <string name="trip_start_failed">Trip gagal dibuat. Coba lagi.</string>
+    <string name="trip_active_exists">Masih ada trip aktif: %1$s. Akhiri dulu sebelum memulai trip baru.</string>
+    <string name="trip_delete_title">Hapus trip?</string>
+    <string name="trip_delete_body">Trip \"%1$s\" akan dihapus. Foto-fotonya tetap tersimpan di peta.</string>
+    <string name="trip_photo_count">%1$d foto</string>
+    <string name="trip_steps">%1$d langkah</string>
+    <string name="trip_has_story">Ada cerita AI</string>
+    <string name="trip_active_badge">AKTIF</string>
+    <string name="trip_empty_title">Belum ada trip</string>
+    <string name="trip_empty_body">Tekan \"Mulai Trip\" sebelum jalan-jalan. Semua foto selama trip otomatis terkumpul di sini.</string>
+    <string name="trip_menu">Menu trip</string>
+    <string name="trip_edit">Ubah trip</string>
+    <string name="trip_end">Akhiri Trip</string>
+    <string name="trip_end_title">Akhiri trip ini?</string>
+    <string name="trip_end_body">Penghitungan langkah dan pelacakan lokasi akan berhenti.</string>
+    <string name="trip_tab_timeline">Timeline</string>
+    <string name="trip_tab_map">Peta Trip</string>
+    <string name="trip_stat_photos">Foto</string>
+    <string name="trip_stat_steps">Langkah</string>
+    <string name="trip_stat_distance">Jarak</string>
+    <string name="trip_stat_duration">Durasi</string>
+    <string name="trip_no_photos">Belum ada foto di trip ini. Ambil foto saat trip aktif, atau pilih trip ini di editor entri.</string>
+    <string name="trip_no_located_photos">Belum ada foto berlokasi di trip ini.</string>
+    <string name="trip_cover">Sampul trip</string>
+    <string name="trip_set_cover">Jadikan sampul</string>
+    <string name="trip_ai_summary">Cerita perjalanan (AI)</string>
+    <string name="trip_ai_generate">✨ Buat cerita</string>
+    <string name="trip_ai_regenerate">Buat ulang</string>
+    <string name="trip_ai_hint">Biarkan Gemini merangkum semua momen trip ini menjadi cerita pendek.</string>
+    <string name="map_active_trip_info">%1$s • %2$d langkah • %3$d foto</string>
+    <string name="editor_trip_label">Trip</string>
+    <string name="editor_no_trip">Tanpa trip</string>
+
+    <!-- Paspor -->
+    <string name="passport_title">Paspor Surabaya</string>
+    <string name="passport_subtitle">Kumpulkan stempel dengan memotret di dekat landmark kota.</string>
+    <string name="passport_progress">%1$d dari %2$d stempel terkumpul</string>
+    <string name="passport_collected_on">Dicap pada %1$s</string>
+    <string name="passport_locked_hint">Ambil foto dalam radius 150 m dari tempat ini untuk mendapat stempel.</string>
+    <string name="stamp_new_title">Stempel baru! 🎉</string>
+    <string name="stamp_more">+%1$d stempel lain: %2$s</string>
+    <string name="stamp_ok">Mantap!</string>
+
+    <!-- Statistik -->
+    <string name="stats_header_title">Jejak Perjalanan</string>
+    <string name="stats_header_subtitle">Lihat seberapa jauh kamu melangkah</string>
+
+    <string name="stats_empty_title">Belum ada jejak</string>
+    <string name="stats_empty_body">Ambil foto atau mulai trip, statistikmu akan muncul di sini.</string>
+    <string name="stats_photos">Foto</string>
+    <string name="stats_trips">Trip</string>
+    <string name="stats_steps">Langkah</string>
+    <string name="stats_distance">Jarak jalan kaki</string>
+    <string name="stats_monthly_title">Foto per bulan</string>
+    <string name="stats_tags_title">Top 5 tag</string>
+    <string name="stats_tags_empty">Belum ada tag.</string>
+    <string name="stats_direction_title">Arah hadap favorit</string>
+    <string name="stats_direction_empty">Belum ada foto dengan data kompas.</string>
+    <string name="stats_direction_fact">Kamu paling sering memotret ke arah %1$s 🧭</string>
+
+    <!-- Pengaturan -->
+    <string name="settings_section_general">Umum</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_auto">Otomatis</string>
+    <string name="settings_theme_auto_desc">Otomatis: tema gelap saat cahaya di bawah 10 lux, terang di atas 30 lux (sensor cahaya).</string>
+    <string name="settings_theme_auto_unavailable">Tema otomatis butuh sensor cahaya, yang tidak tersedia di perangkat ini.</string>
+    <string name="settings_cloud_ai">Gunakan AI cloud</string>
+    <string name="settings_cloud_ai_desc">Caption &amp; cerita trip dibuat Gemini (butuh internet). Label foto tetap on-device.</string>
+    <string name="settings_caption_style">Gaya caption AI</string>
+    <string name="caption_formal">Formal</string>
+    <string name="caption_santai">Santai</string>
+    <string name="caption_suroboyoan">Suroboyoan</string>
+    <string name="sensor_compass">Kompas</string>
+    <string name="sensor_rotation">Rotation vector</string>
+    <string name="sensor_accelerometer">Accelerometer</string>
+    <string name="sensor_gyroscope">Giroskop</string>
+    <string name="sensor_light">Sensor cahaya</string>
+    <string name="sensor_step_counter">Step counter</string>
+    <string name="sensor_step_detector">Step detector</string>
+    <string name="sensor_available">Tersedia</string>
+    <string name="sensor_unavailable">Tidak ada</string>
+    <string name="settings_section_data">Data</string>
+    <string name="settings_sample_data">Buat data contoh (debug)</string>
+    <string name="settings_sample_done">Data contoh \"Jelajah Kota Lama Surabaya\" dibuat 🎉</string>
+    <string name="settings_delete_all">Hapus semua data</string>
+    <string name="settings_delete_title">Hapus semua data?</string>
+    <string name="settings_delete_body">Semua foto, trip, tag, stempel, dan pengaturan akan dihapus permanen dari perangkat.</string>
+    <string name="settings_delete_confirm_title">Konfirmasi terakhir</string>
+    <string name="settings_delete_confirm_body">Ketik %1$s untuk melanjutkan.</string>
+    <string name="settings_delete_keyword">HAPUS</string>
+    <string name="settings_delete_done">Semua data sudah dihapus.</string>
+    <string name="settings_action_failed">Gagal. Coba lagi.</string>
+    <string name="settings_about">Final project Pemrograman Mobile • Peta © OpenStreetMap contributors • AI: ML Kit &amp; Gemini</string>
+    <string name="settings_header_title">Pengaturan</string>
+    <string name="settings_header_subtitle">Atur SnapMap sesuai gayamu</string>
+    <string name="gemini_status_title">AI Cloud (Gemini)</string>
+    <string name="gemini_key_configured">API key terpasang dan siap dipakai.</string>
+    <string name="gemini_key_missing">API key belum diisi. Fitur AI cloud dinonaktifkan.</string>
+    <string name="teaser_settings_shake_title">Shake to snap</string>
+    <string name="teaser_settings_shake_desc">Goyangkan HP di layar peta untuk langsung membuka kamera.</string>
+    <string name="teaser_settings_sensors_title">Info sensor perangkat</string>
+    <string name="teaser_settings_reminder_title">Pengingat tempat baru</string>
+    <string name="teaser_settings_reminder_desc">Notifikasi saat kamu tiba di tempat baru dan belum mengambil foto.</string>
+</resources>

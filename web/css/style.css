@@ -1,0 +1,184 @@
+/* SnapMap web — gaya kartun doodle pink: garis tebal, bayangan tegas, animasi memantul */
+:root {
+  color-scheme: light;
+  --ink: #5a2346;
+  --paper: #fff5f9;
+  --card: #fff;
+  --txt: #5a2346;
+  --mut: #9a5a80;
+  --pink: #ff6fae;
+  --hot: #ff3d8b;
+  --soft: #ffc2dc;
+  --lilac: #b98cff;
+  --mint: #c8f7dc;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--paper);
+  color: var(--txt);
+  font: 16px/1.5 Nunito, system-ui, sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+h2 { font: 800 28px/1.1 "Baloo 2", sans-serif; margin: 4px 0 12px; }
+h3 { font: 800 18px/1.2 "Baloo 2", sans-serif; margin: 16px 0 8px; }
+.muted { color: var(--mut); font-size: 14px; }
+.ol { border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+
+#app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+.tab { flex: 1; position: relative; display: none; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.tab.on { display: block; }
+.pad { padding: calc(var(--sat) + 14px) 16px 28px; max-width: 720px; margin: 0 auto; }
+
+/* ---------- navigasi bawah ---------- */
+#nav { flex: none; display: flex; gap: 6px; padding: 8px 10px calc(var(--sab) + 10px); background: var(--paper); border-top: 3px solid var(--ink); z-index: 20; }
+#nav button { flex: 1; border: 3px solid transparent; background: none; border-radius: 16px; padding: 4px 0; font: 800 12px "Baloo 2"; display: flex; flex-direction: column; align-items: center; min-height: 50px; cursor: pointer; }
+#nav button b { font-size: 21px; line-height: 1.2; }
+#nav button.on { background: var(--pink); color: #fff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: translateY(-2px); }
+
+/* ---------- tombol ---------- */
+.btn { font: 800 15px "Baloo 2", sans-serif; border: 3px solid var(--ink); border-radius: 16px; background: var(--pink); color: #fff; padding: 10px 16px; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform .08s, box-shadow .08s; }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn.y { background: var(--soft); color: var(--ink); }
+.btn.w { background: var(--card); color: var(--ink); }
+.btn.l { background: var(--lilac); }
+.btn.danger { background: #ff5c7a; }
+.btn.full { width: 100%; }
+.btn.sm { min-height: 40px; padding: 6px 12px; font-size: 13px; box-shadow: 3px 3px 0 var(--ink); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+/* input file disembunyikan tanpa atribut hidden: Safari iOS kadang menolak .click() pada elemen hidden */
+.vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; left: -9999px; }
+.empty-share { text-align: center; padding: 24px 6px; }
+/* daftar saran tempat di pemilih lokasi */
+.sugg { border: 3px solid var(--ink); border-radius: 16px; background: var(--card); overflow: hidden; margin: 0 0 10px; box-shadow: 4px 4px 0 var(--ink); }
+.sugg button { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-bottom: 2px dashed #f3c6da; padding: 10px 12px; font: inherit; color: var(--ink); cursor: pointer; }
+.sugg button:last-child { border-bottom: 0; }
+.sugg button:active { background: #ffe3ef; }
+.sugg .ic { font-size: 20px; flex: none; }
+.sugg b { display: block; font-size: 15px; }
+.sugg small { display: block; color: #8a6a7a; font-size: 12px; line-height: 1.3; }
+/* peta kecil pratinjau lokasi di editor */
+.edmap { position: relative; height: 170px; margin: 0 0 14px; border: 3px solid var(--ink); border-radius: 18px; overflow: hidden; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; background: #f2efe9; isolation: isolate; /* z-index Leaflet & label tidak tembus ke layer lain */ }
+.edmap[hidden] { display: none; }
+.edmap #edMapIn { position: absolute; inset: 0; pointer-events: none; }
+.edmap-hint { position: absolute; right: 8px; bottom: 8px; z-index: 500; background: var(--card); border: 2px solid var(--ink); border-radius: 999px; padding: 2px 10px; font: 800 12px "Baloo 2", sans-serif; }
+.empty-share h3 { margin: 6px 0; }
+.row > .btn { flex: 1; }
+
+/* ---------- peta utama ---------- */
+#map { position: absolute; inset: 0; background: #f2efe9; }
+.chips { position: absolute; top: calc(var(--sat) + 10px); left: 10px; right: 10px; display: flex; gap: 8px; overflow-x: auto; z-index: 500; padding: 2px 4px 8px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; font: 800 13px "Baloo 2"; border: 3px solid var(--ink); background: var(--card); border-radius: 999px; padding: 4px 12px; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; }
+.chip.on { background: var(--hot); color: #fff; }
+.banner { position: absolute; top: calc(var(--sat) + 58px); left: 12px; right: 12px; z-index: 500; background: var(--lilac); color: #fff; border-radius: 18px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.banner b { font: 800 15px "Baloo 2"; display: block; }
+.fabs { position: absolute; right: 12px; bottom: 16px; z-index: 500; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+.fab { width: 52px; height: 52px; border-radius: 16px; font-size: 22px; padding: 0; }
+.fab.big { width: 70px; height: 70px; border-radius: 22px; font-size: 32px; background: var(--hot); }
+.mascot { position: absolute; left: 10px; bottom: 14px; z-index: 500; display: flex; align-items: flex-end; gap: 4px; cursor: pointer; max-width: calc(100% - 100px); }
+.mascot svg { flex: none; width: 70px; height: 80px; animation: bob 2.4s ease-in-out infinite; }
+.bubble { background: var(--card); border: 3px solid var(--ink); border-radius: 16px 16px 16px 4px; padding: 6px 10px; font: 700 13px/1.3 Nunito; max-width: 190px; margin-bottom: 44px; box-shadow: 3px 3px 0 var(--ink); }
+@keyframes bob { 50% { transform: translateY(-6px) rotate(-3deg); } }
+@keyframes boing { 30% { transform: scale(1.2, .85); } 60% { transform: scale(.92, 1.1); } }
+
+/* pin foto di peta (Leaflet divIcon) */
+.mpin { width: 52px; height: 60px; position: relative; }
+.mpin .ph { position: absolute; left: 3px; top: 0; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 3px var(--ink); overflow: hidden; background: var(--soft); }
+.mpin .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mpin::after { content: ""; position: absolute; left: 50%; bottom: 2px; margin-left: -7px; border: 7px solid transparent; border-top: 10px solid var(--ink); border-bottom: 0; }
+.mpin:active { animation: boing .4s; }
+.npin { width: 34px; height: 44px; }
+.udot { width: 18px; height: 18px; border-radius: 50%; background: #4285F4; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(66,133,244,.25); }
+.leaflet-container { font: 12px Nunito, sans-serif; }
+.leaflet-control-attribution { font-size: 10px; }
+
+/* ---------- bottom sheet pratinjau ---------- */
+.sheet { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 600; background: var(--card); border: 3px solid var(--ink); border-radius: 26px; padding: 12px; box-shadow: 5px 5px 0 var(--ink); transform: translateY(130%); transition: transform .4s cubic-bezier(.2, 1.4, .4, 1); }
+.sheet.on { transform: none; }
+.grab { width: 36px; height: 4px; border-radius: 2px; background: #f0c6da; margin: 0 auto 10px; }
+.photo { border: 3px solid var(--ink); border-radius: 18px; overflow: hidden; background: var(--soft); position: relative; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.tg { font: 800 12px "Baloo 2"; border: 2px solid var(--ink); border-radius: 999px; padding: 1px 10px; background: var(--soft); display: inline-flex; align-items: center; gap: 4px; }
+.tg.m { background: var(--mint); }
+.tg.l { background: #eadcff; }
+.tg button { border: 0; background: none; font: 800 13px inherit; cursor: pointer; padding: 0 0 0 2px; }
+
+/* ---------- lapisan layar penuh (detail, editor, dll.) ---------- */
+#layers { position: fixed; inset: 0; pointer-events: none; z-index: 1000; }
+.layer { position: absolute; inset: 0; isolation: isolate; background: var(--paper); display: flex; flex-direction: column; pointer-events: auto; transform: translateX(100%); transition: transform .32s cubic-bezier(.2, .9, .3, 1); }
+.layer.on { transform: none; }
+.lhead { flex: none; display: flex; align-items: center; gap: 10px; padding: calc(var(--sat) + 8px) 12px 8px; border-bottom: 3px solid var(--ink); background: var(--paper); }
+.lhead h2 { margin: 0; font-size: 22px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lhead .btn { width: 44px; min-height: 44px; padding: 0; }
+.lbody { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px calc(var(--sab) + 28px); }
+.lbody > .inner { max-width: 640px; margin: 0 auto; }
+
+.card { background: var(--card); border-radius: 22px; padding: 14px; margin-bottom: 14px; }
+.field { width: 100%; font: 700 16px Nunito; background: var(--card); border: 3px solid var(--ink); border-radius: 16px; padding: 10px 12px; margin-bottom: 10px; }
+textarea.field { min-height: 96px; resize: vertical; }
+.moods { display: flex; gap: 6px; margin-bottom: 12px; }
+.moods button { flex: 1; font-size: 24px; border: 3px solid var(--ink); border-radius: 14px; background: var(--card); min-height: 48px; cursor: pointer; transition: transform .2s; }
+.moods button.on { background: var(--soft); transform: scale(1.1) rotate(-6deg); }
+.locrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--card); border: 3px dashed var(--ink); border-radius: 16px; padding: 10px 12px; margin: 12px 0; }
+.locrow .txt { flex: 1 1 160px; font-weight: 800; }
+.mini { height: 180px; border: 3px solid var(--ink); border-radius: 18px; overflow: hidden; }
+.spinner { width: 36px; height: 36px; border-radius: 50%; border: 5px solid var(--soft); border-top-color: var(--hot); animation: spin .8s linear infinite; margin: 0 auto; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- trip ---------- */
+.trip { border-radius: 22px; overflow: hidden; margin-bottom: 14px; background: var(--card); cursor: pointer; display: block; width: 100%; text-align: left; padding: 0; }
+.trip .cv { height: 120px; background: linear-gradient(135deg, var(--soft), #eadcff); position: relative; border-bottom: 3px solid var(--ink); }
+.trip .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.trip .cv .act { position: absolute; left: 10px; top: 10px; }
+.trip .bd { padding: 10px 14px; }
+.trip .bd b { font: 800 19px/1.15 "Baloo 2"; display: block; }
+.trip .st { display: flex; gap: 12px; font: 800 13px "Baloo 2"; margin-top: 4px; flex-wrap: wrap; }
+.act { background: var(--hot); color: #fff; border: 2px solid var(--ink); border-radius: 999px; font: 800 11px "Baloo 2"; padding: 1px 9px; animation: blink 1.2s infinite; }
+@keyframes blink { 50% { opacity: .55; } }
+.pills { display: flex; gap: 8px; margin: 12px 0; }
+.pills span { flex: 1; text-align: center; background: var(--card); border: 3px solid var(--ink); border-radius: 999px; font: 800 13px "Baloo 2"; padding: 4px 2px; }
+.tmap { height: 300px; border: 3px solid var(--ink); border-radius: 20px; overflow: hidden; margin-bottom: 8px; }
+.day { font: 800 15px "Baloo 2"; margin: 16px 0 6px; }
+.tl { display: flex; gap: 10px; align-items: center; background: var(--card); border: 3px solid var(--ink); border-radius: 18px; padding: 8px; margin-bottom: 8px; cursor: pointer; width: 100%; text-align: left; }
+.tl img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; flex: none; border: 2px solid var(--ink); }
+.tl b { font: 800 15px/1.15 "Baloo 2"; display: block; }
+.tl small { color: var(--mut); }
+.num { flex: none; width: 26px; height: 26px; border-radius: 50%; color: #fff; font: 800 13px/26px "Baloo 2"; text-align: center; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; font: 800 15px "Baloo 2"; }
+.switch small { display: block; font: 600 12px Nunito; color: var(--mut); }
+.sw { flex: none; width: 58px; height: 34px; border-radius: 999px; border: 3px solid var(--ink); background: #eee; position: relative; cursor: pointer; padding: 0; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); transition: left .25s cubic-bezier(.2, 1.6, .4, 1); }
+.sw.on { background: var(--pink); }
+.sw.on::after { left: 26px; }
+
+/* ---------- bagikan ---------- */
+.opt { display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 22px; padding: 12px; margin-bottom: 14px; cursor: pointer; width: 100%; text-align: left; }
+.opt:disabled { opacity: .45; cursor: not-allowed; }
+.opt .ill { flex: none; width: 84px; height: 100px; background: #fff; border: 3px solid var(--ink); border-radius: 10px; position: relative; overflow: hidden; display: grid; place-items: center; }
+.opt b { font: 800 20px/1.1 "Baloo 2"; display: block; }
+.opt small { font-size: 13px; color: var(--mut); display: block; margin-top: 2px; }
+.opt .chev { margin-left: auto; font: 800 26px "Baloo 2"; }
+.smap { border: 3px solid var(--ink); border-radius: 20px; overflow: hidden; }
+.preview { width: min(86%, 420px); margin: 0 auto 16px; display: block; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--ink); animation: pop .5s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } }
+
+/* ---------- toast & modal ---------- */
+#toast { position: fixed; left: 16px; right: 16px; bottom: calc(var(--sab) + 96px); margin: 0 auto; max-width: 420px; background: var(--ink); color: #fff; border-radius: 16px; padding: 10px 14px; font: 800 14px "Baloo 2"; z-index: 3000; opacity: 0; transform: translateY(16px) scale(.94); transition: .3s cubic-bezier(.2, 1.4, .4, 1); pointer-events: none; }
+#toast.on { opacity: 1; transform: none; }
+#modal { position: fixed; inset: 0; background: rgba(90, 35, 70, .5); z-index: 2500; display: none; place-items: center; padding: 20px; }
+#modal.on { display: grid; }
+#modal .card { width: min(100%, 400px); animation: pop .35s cubic-bezier(.2, 1.4, .4, 1); }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 2800; overflow: hidden; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 14px; border: 2px solid var(--ink); animation: fall 1.6s ease-in forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+.empty { text-align: center; padding: 30px 10px; }
+.empty svg { width: 90px; height: 100px; }
+.center-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); z-index: 500; pointer-events: none; font-size: 42px; filter: drop-shadow(2px 3px 0 var(--ink)); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

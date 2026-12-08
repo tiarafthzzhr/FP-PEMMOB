@@ -1,0 +1,22 @@
+[
+  { "id": "tugu_pahlawan", "name": "Tugu Pahlawan", "lat": -7.2458, "lng": 112.7378, "story": "Monumen setinggi 41 meter untuk mengenang pertempuran 10 November 1945." },
+  { "id": "house_of_sampoerna", "name": "House of Sampoerna", "lat": -7.2310, "lng": 112.7340, "story": "Bangunan kolonial 1862 yang kini menjadi museum rokok kretek." },
+  { "id": "jalan_rajawali", "name": "Jalan Rajawali (Kota Lama)", "lat": -7.2340, "lng": 112.7375, "story": "Deretan gedung kolonial di kawasan Kota Lama Surabaya." },
+  { "id": "jembatan_merah", "name": "Jembatan Merah", "lat": -7.2367, "lng": 112.7376, "story": "Saksi pertempuran Surabaya 1945 di atas Kali Mas." },
+  { "id": "gedung_internatio", "name": "Gedung Internatio", "lat": -7.2376, "lng": 112.7386, "story": "Gedung tempat Brigjen Mallaby tewas, pemicu pertempuran 10 November." },
+  { "id": "kya_kya_kembang_jepun", "name": "Kya-Kya Kembang Jepun", "lat": -7.2386, "lng": 112.7405, "story": "Kawasan pecinan legendaris, ramai kuliner di malam hari." },
+  { "id": "masjid_ampel", "name": "Masjid Sunan Ampel", "lat": -7.2297, "lng": 112.7430, "story": "Masjid bersejarah peninggalan Sunan Ampel sejak abad ke-15." },
+  { "id": "gereja_kepanjen", "name": "Gereja Kepanjen", "lat": -7.2445, "lng": 112.7395, "story": "Gereja Katolik bergaya neo-gotik tertua di Surabaya (1899)." },
+  { "id": "masjid_cheng_hoo", "name": "Masjid Cheng Hoo", "lat": -7.2524, "lng": 112.7478, "story": "Masjid berarsitektur Tionghoa untuk mengenang Laksamana Cheng Ho." },
+  { "id": "hotel_majapahit", "name": "Hotel Majapahit", "lat": -7.2603, "lng": 112.7387, "story": "Lokasi insiden perobekan bendera Belanda tahun 1945." },
+  { "id": "jalan_tunjungan", "name": "Jalan Tunjungan", "lat": -7.2585, "lng": 112.7390, "story": "Jalan ikonik 'Rek ayo rek, mlaku-mlaku nang Tunjungan'." },
+  { "id": "balai_kota", "name": "Balai Kota Surabaya", "lat": -7.2593, "lng": 112.7476, "story": "Pusat pemerintahan kota dengan taman yang asri." },
+  { "id": "monumen_kapal_selam", "name": "Monumen Kapal Selam", "lat": -7.2655, "lng": 112.7503, "story": "Kapal selam KRI Pasopati yang kini menjadi museum." },
+  { "id": "taman_bungkul", "name": "Taman Bungkul", "lat": -7.2913, "lng": 112.7398, "story": "Taman kota favorit warga Surabaya untuk bersantai." },
+  { "id": "patung_suro_boyo", "name": "Patung Suro dan Boyo", "lat": -7.2949, "lng": 112.7377, "story": "Ikon kota: ikan hiu (suro) dan buaya (boyo)." },
+  { "id": "kebun_binatang", "name": "Kebun Binatang Surabaya", "lat": -7.2958, "lng": 112.7367, "story": "Salah satu kebun binatang tertua di Indonesia (1916)." },
+  { "id": "masjid_al_akbar", "name": "Masjid Al-Akbar", "lat": -7.3365, "lng": 112.7150, "story": "Masjid terbesar kedua di Indonesia dengan kubah biru." },
+  { "id": "jembatan_suramadu", "name": "Jembatan Suramadu", "lat": -7.2185, "lng": 112.7770, "story": "Jembatan sepanjang 5,4 km penghubung Surabaya dan Madura." },
+  { "id": "pantai_kenjeran", "name": "Pantai Kenjeran", "lat": -7.2390, "lng": 112.7960, "story": "Pantai dengan Jembatan Suroboyo dan ikan bakar khas nelayan." },
+  { "id": "museum_10_november", "name": "Museum 10 November", "lat": -7.2462, "lng": 112.7371, "story": "Museum di kompleks Tugu Pahlawan tentang perjuangan arek-arek Suroboyo." }
+]

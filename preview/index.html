@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SnapMap Pink</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful flat-cartoon doodle, chunky outlines, bouncy
+   IDEA: a sticker-book phone; Snappy the pin-camera mascot guides you around Surabaya
+   PICTURE: the phone itself with doodled map, camera, editor, trips, stats, settings
+   COLOUR and TYPE: teal #ff6fae + sunny #ffc2dc + orange #b98cff on cream paper, ink #5a2346 outlines; Baloo 2 + Nunito
+   LAYOUT: doodle band with intro left, phone right; stacks under 860px */
+:root{color-scheme:light dark;--ink:#5a2346;--paper:light-dark(#fff5f9,#3a1f33);--card:light-dark(#fff,#4a2a42);--txt:light-dark(#5a2346,#fff5f9);--mut:light-dark(#9a5a80,#e9bcd6);--teal:#ff6fae;--tealD:#d6337f;--sun:#ffc2dc;--or:#b98cff;--pink:#ff3d8b;--sky:light-dark(#e6d9ff,#3b2a5e);--grass:light-dark(#c8f7dc,#2c5040);--land:light-dark(#fff0f6,#40263a);--road:light-dark(#fff,#5e3a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sun);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.bg{background:var(--sun) radial-gradient(circle at 20px 20px,rgba(255,255,255,.7) 2.5px,transparent 3px) 0 0/26px 26px;min-height:100vh;position:relative;overflow:hidden}
+.hearts{position:absolute;inset:0;pointer-events:none}
+.hearts i{position:absolute;bottom:-40px;font-style:normal;animation:rise linear infinite;opacity:.8}
+@keyframes rise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+.band{position:relative}
+.band{max-width:1240px;margin:auto;padding:clamp(24px,4vw,56px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:center}
+h1{font:800 clamp(38px,5.5vw,58px)/1 "Baloo 2",sans-serif;margin:0 0 16px;text-wrap:balance}
+h1 span{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:0 10px;box-shadow:4px 4px 0 var(--ink);display:inline-block;transform:rotate(-2deg)}
+.intro p{max-width:32em;font-size:17px;margin:0 0 16px}
+.how{list-style:none;padding:0;margin:0;display:grid;gap:10px;max-width:30em}
+.how li{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;box-shadow:4px 4px 0 var(--ink);font-weight:800;font-size:15px}
+.how li:nth-child(2){transform:rotate(1deg)}.how li:nth-child(3){transform:rotate(-1deg)}
+.note{font-size:13px;margin-top:18px;opacity:.75}
+.phone{width:360px;height:740px;border-radius:46px;background:var(--ink);padding:11px;box-shadow:10px 10px 0 rgba(0,0,0,.25);justify-self:center;transition:transform .1s}
+.phone.shake{animation:shk .5s}
+@keyframes shk{20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+.scr{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:var(--paper);color:var(--txt);display:flex;flex-direction:column}
+.status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font:800 13px "Baloo 2";flex:none}
+.view{flex:1;overflow-y:auto;position:relative;display:none}.view.on{display:block;animation:in .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes in{from{transform:scale(.94);opacity:0}}
+.nav{flex:none;display:flex;gap:6px;padding:8px 10px 12px;background:var(--paper);border-top:3px solid var(--ink)}
+.nav button{flex:1;border:3px solid transparent;background:none;color:var(--txt);font:800 12px "Baloo 2";border-radius:16px;padding:4px 0;cursor:pointer;min-height:48px;display:flex;flex-direction:column;align-items:center}
+.nav button b{font-size:20px;line-height:1.2}
+.nav button.on{background:var(--teal);border-color:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--ink);transform:translateY(-2px)}
+.ol{border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.btn{font:800 15px "Baloo 2";border:3px solid var(--ink);border-radius:16px;background:var(--teal);color:#fff;padding:10px 16px;box-shadow:4px 4px 0 var(--ink);cursor:pointer;min-height:48px;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.y{background:var(--sun);color:var(--ink)}.btn.o{background:var(--or)}.btn.w{background:var(--card);color:var(--txt)}
+.btn:disabled{opacity:.7}
+.mapbox{position:absolute;inset:0;touch-action:none;cursor:grab;background:var(--sky)}
+.mapbox svg{position:absolute;left:-120px;top:-120px;width:576px;height:800px}
+.chips{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;overflow-x:auto;z-index:3;padding:2px 4px 8px}
+.chip{flex:none;font:800 13px "Baloo 2";border:3px solid var(--ink);background:var(--card);color:var(--txt);border-radius:999px;padding:4px 12px;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.chip.on{background:var(--pink);color:#fff}
+.banner{position:absolute;top:56px;left:12px;right:12px;z-index:3;background:var(--or);color:#fff;border-radius:18px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.banner b{font:800 15px "Baloo 2";display:block}
+.pin{cursor:pointer;transform-box:fill-box;transform-origin:50% 100%}
+.pin:hover{animation:boing .5s}
+@keyframes boing{30%{transform:scale(1.25,.8)}60%{transform:scale(.9,1.15)}}
+.pin.dim{opacity:.25}
+.mascot{position:absolute;left:10px;bottom:12px;z-index:3;display:flex;align-items:flex-end;gap:4px;cursor:pointer}
+.mascot svg{width:74px;height:84px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.bubble{background:var(--card);color:var(--txt);border:3px solid var(--ink);border-radius:16px 16px 16px 4px;padding:6px 10px;font:700 13px/1.3 Nunito;max-width:150px;margin-bottom:46px;box-shadow:3px 3px 0 var(--ink)}
+.fabs{position:absolute;right:12px;bottom:14px;display:flex;flex-direction:column;gap:10px;z-index:3;align-items:flex-end}
+.fab{width:50px;height:50px;border-radius:16px;font-size:22px;padding:0;display:grid;place-items:center}
+.fab.big{width:66px;height:66px;border-radius:22px;font-size:30px}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;background:var(--card);border:3px solid var(--ink);border-radius:26px;padding:12px;box-shadow:5px 5px 0 var(--ink);transform:translateY(120%);transition:transform .4s cubic-bezier(.2,1.4,.4,1);z-index:6}
+.sheet.on{transform:none}
+.photo{height:140px;border:3px solid var(--ink);border-radius:18px;position:relative;overflow:hidden}
+.photo span{position:absolute;left:10px;bottom:8px;background:var(--card);color:var(--txt);border:2px solid var(--ink);border-radius:10px;padding:0 8px;font:800 14px "Baloo 2"}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tg{font:800 12px "Baloo 2";border:2px solid var(--ink);border-radius:999px;padding:1px 10px;background:var(--sun);color:var(--ink)}
+.tg.t{background:#ffd6ea}.tg.p{background:#ffe4ef}
+.tg button{border:0;background:none;font:800 12px inherit;cursor:pointer;padding:0 0 0 4px;color:var(--ink)}
+.pad{padding:14px 16px 20px}
+h2{font:800 30px/1.1 "Baloo 2";margin:4px 0 12px}
+h3{font:800 17px "Baloo 2";margin:14px 0 6px}
+.card{background:var(--card);border-radius:22px;padding:14px;margin-bottom:14px}
+.cam{position:absolute;inset:0;background:#5a2346;color:#fff;touch-action:none;cursor:ew-resize;overflow:hidden}
+.scene{position:absolute;inset:0;width:200%;height:100%;left:-50%}
+.cam .top{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
+.pill{background:var(--card);color:var(--txt);border:3px solid var(--ink);border-radius:999px;padding:2px 10px;font:800 12px "Baloo 2";box-shadow:2px 2px 0 var(--ink)}
+.camb{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:center;padding:16px 10px 20px;z-index:2}
+.shut{width:78px;height:78px;border-radius:50%;background:var(--sun);border:5px solid var(--ink);box-shadow:0 0 0 5px #fff,5px 5px 0 5px var(--ink);cursor:pointer}
+.shut:active{transform:scale(.9)}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.polar{position:absolute;left:50%;top:40%;width:200px;margin-left:-100px;background:#fff;border:3px solid var(--ink);padding:10px 10px 34px;box-shadow:6px 6px 0 var(--ink);z-index:6;display:none;color:var(--ink);font:800 16px "Baloo 2";text-align:center}
+.polar.on{display:block;animation:drop .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drop{from{transform:translateY(-300px) rotate(-30deg)}to{transform:rotate(-4deg)}}
+.back{position:absolute;top:44px;left:10px;z-index:3;width:44px;height:44px;padding:0;border-radius:14px}
+.ed textarea,.ed input{width:100%;font:700 16px Nunito;color:var(--txt);background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:10px 12px;margin-bottom:10px}
+.ed textarea{min-height:100px;resize:none}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;font:800 13px "Baloo 2";border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--txt);padding:6px 2px;cursor:pointer;min-height:44px}
+.seg button.on{background:var(--pink);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+.moods{display:flex;gap:6px;margin-bottom:12px}
+.moods button{flex:1;font-size:24px;border:3px solid var(--ink);border-radius:14px;background:var(--card);cursor:pointer;min-height:48px;transition:transform .2s}
+.moods button.on{background:var(--sun);transform:scale(1.12) rotate(-6deg)}
+.trip{border-radius:22px;overflow:hidden;margin-bottom:14px;background:var(--card);cursor:pointer}
+.trip .hd{padding:12px 14px;border-bottom:3px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.trip .hd b{font:800 18px/1.1 "Baloo 2"}
+.trip .bd{padding:8px 14px;display:flex;gap:12px;font:800 13px "Baloo 2";flex-wrap:wrap}
+.tl{max-height:0;overflow:hidden;transition:max-height .4s;padding:0 14px}
+.trip.open .tl{max-height:240px;padding-bottom:10px}
+.tl div{border-left:3px dashed var(--ink);padding:4px 0 4px 14px;position:relative;font-size:14px}
+.tl div::before{content:"";position:absolute;left:-8px;top:10px;width:11px;height:11px;border-radius:50%;background:var(--or);border:2px solid var(--ink)}
+.act{background:var(--or);color:#fff;border:2px solid var(--ink);border-radius:999px;font:800 11px "Baloo 2";padding:0 8px;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.5}}
+.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.st{aspect-ratio:1;border-radius:50%;border:3px dashed var(--mut);display:grid;place-items:center;text-align:center;font:800 10px/1.1 "Baloo 2";color:var(--mut);padding:4px}
+.st i{font-style:normal;font-size:20px;display:block}
+.st.got{border:3px solid var(--ink);background:var(--sun);color:var(--ink);transform:rotate(-10deg);box-shadow:2px 2px 0 var(--ink)}
+.st.new{animation:stampin .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stampin{from{transform:scale(2.2) rotate(30deg);opacity:0}}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{border-radius:20px;padding:10px 12px;color:var(--ink)}
+.kpi b{font:800 30px/1 "Baloo 2";display:block}.kpi span{font:800 13px "Baloo 2"}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:8px}
+.bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font:800 12px "Baloo 2"}
+.bars i{width:100%;border:3px solid var(--ink);border-radius:10px 10px 4px 4px;background:var(--teal);height:0;transition:height .9s cubic-bezier(.2,1.5,.4,1)}
+.bars div:nth-child(5) i{background:var(--or)}
+.tagbar{display:grid;grid-template-columns:86px minmax(0,1fr) 22px;gap:8px;align-items:center;font:800 14px "Baloo 2";margin:6px 0}
+.tagbar em{height:16px;border:3px solid var(--ink);border-radius:999px;background:var(--pink);display:block;width:0;transition:width .9s cubic-bezier(.2,1.4,.4,1)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:3px dashed var(--line,rgba(0,0,0,.15));font:800 15px "Baloo 2"}
+.set:last-child{border:0}.set small{display:block;font:600 12px Nunito;color:var(--mut)}
+.sw{flex:none;width:58px;height:34px;border-radius:999px;border:3px solid var(--ink);background:#ddd;position:relative;cursor:pointer;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--ink);transition:left .25s cubic-bezier(.2,1.6,.4,1)}
+.sw.on{background:var(--teal)}.sw.on::after{left:26px}
+.toast{position:absolute;left:14px;right:14px;bottom:92px;background:var(--ink);color:#fff;border-radius:16px;padding:10px 14px;font:800 14px "Baloo 2";transform:translateY(20px) scale(.9);opacity:0;transition:.3s cubic-bezier(.2,1.4,.4,1);z-index:9;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.modal{position:absolute;inset:0;background:rgba(90,35,70,.55);display:none;place-items:center;z-index:8}
+.modal.on{display:grid}
+.modal .card{width:82%;text-align:center;animation:in .4s cubic-bezier(.2,1.6,.4,1)}
+.confetti{position:absolute;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border:2px solid var(--ink);animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(780px) rotate(720deg)}}
+.opt{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:22px;padding:12px;margin-bottom:14px;cursor:pointer;width:100%;text-align:left;color:var(--txt);font:inherit}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+.opt .ill{flex:none;width:78px;height:94px;background:#fff;border:3px solid var(--ink);border-radius:10px;position:relative;overflow:hidden;display:grid;place-items:center}
+.opt b{font:800 19px/1.1 "Baloo 2";display:block}.opt small{font-size:13px;color:var(--mut);display:block;margin-top:2px}
+.opt .chev{margin-left:auto;font:800 24px "Baloo 2"}
+.gmap{position:relative;border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:#f1f3f4;touch-action:none;cursor:grab}
+.gmap svg{display:block;width:100%;height:100%}
+.gmap .osm{position:absolute;left:6px;bottom:4px;font-size:10px;background:rgba(255,255,255,.85);padding:0 4px;border-radius:4px;color:#555}
+.poster{width:100%;border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:5px 5px 0 var(--ink);animation:in .5s cubic-bezier(.2,1.4,.4,1);color:#5a2346}
+.pola{background:linear-gradient(135deg,#ffd6ea,#eadcff);padding:26px 22px 16px;position:relative}
+.pola .pc{background:#fff;padding:12px 12px 16px;transform:rotate(-2.5deg);box-shadow:4px 6px 0 rgba(90,35,70,.25)}
+.pola .tape{position:absolute;left:50%;top:14px;width:90px;height:22px;margin-left:-45px;background:rgba(255,111,174,.55);transform:rotate(-8deg);z-index:2}
+.pola .ph{aspect-ratio:1;display:grid;place-items:center;font-size:54px}
+.pola h4,.rp h4{font:800 20px/1.1 "Baloo 2";margin:10px 0 2px}
+.pmeta{font-size:12px;color:#9a5a80}.ploc{font:800 14px "Baloo 2";color:#d6337f}
+.pfoot{text-align:center;font:800 11px "Baloo 2";opacity:.6;margin-top:12px}
+.rp{background:#fff5f9}.rp .top{background:linear-gradient(135deg,#ff6fae,#ff9ccc);color:#fff;padding:14px 14px 70px}
+.rp .top h4{color:#fff;font-size:22px;margin:0}
+.rp .mapc{margin:-60px 12px 0;border:3px solid #fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 12px rgba(90,35,70,.25);aspect-ratio:960/860}
+.rp .pills{display:flex;gap:6px;padding:10px 12px}.rp .pills span{flex:1;text-align:center;background:#fff;border:2px solid #f3d3e3;border-radius:999px;font:800 12px "Baloo 2";padding:3px 0}
+.stop{display:flex;align-items:center;gap:8px;padding:4px 12px}
+.stop i{flex:none;width:22px;height:22px;border-radius:50%;color:#fff;font:800 12px/22px "Baloo 2";text-align:center;font-style:normal}
+.stop .th{flex:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-size:16px}
+.stop b{font:800 13px/1.1 "Baloo 2";display:block}.stop small{font-size:11px;color:#9a5a80}
+.ep .ph{height:200px;display:flex;align-items:flex-end;padding:12px;font-size:60px;position:relative}
+.ep .ph h4{position:absolute;left:12px;bottom:8px;color:#fff;font:800 22px "Baloo 2";margin:0;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.ep .mapc{margin:12px;border:3px solid #fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 12px rgba(90,35,70,.25);aspect-ratio:960/580}
+.ssheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-top:3px solid var(--ink);border-radius:24px 24px 0 0;padding:14px 14px 18px;z-index:7;transform:translateY(110%);transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.ssheet.on{transform:none}
+.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.apps button{border:0;background:none;color:var(--txt);font:700 11px Nunito;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px}
+.apps button i{width:48px;height:48px;border-radius:16px;border:3px solid var(--ink);display:grid;place-items:center;font-size:22px;font-style:normal}
+@media(max-width:860px){.band{grid-template-columns:minmax(0,1fr);gap:30px}}
+@media(max-width:400px){.phone{width:100%;height:700px;border-radius:32px;padding:7px}.scr{border-radius:26px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><div class="bg"><div class="hearts" id="hearts"></div><div class="band">
+<div class="intro">
+<h1>Halo bestie, ini <span>SnapMap 💖</span></h1>
+<p>Jurnal foto perjalanan yang menempelkan tiap jepretan ke peta Surabaya. Kenalan dulu sama Snappy, maskot pin-kamera yang nemenin kamu jalan-jalan.</p>
+<ul class="how">
+<li>🗺️ Geser peta, ketuk pin foto yang lompat-lompat</li>
+<li>📸 Tombol kamera: geser layar buat muter kompas, lalu jepret</li>
+<li>✨ Di editor, minta AI bikinin caption Suroboyoan</li>
+<li>🏅 Simpan di dekat landmark, dapat stempel paspor</li>
+<li>📤 Baru: tombol Bagikan di kartu foto & trip, jadi polaroid atau poster rute ala Google Maps</li>
+</ul>
+<p class="note">Prototipe kartun dengan data contoh. Kamera, GPS, sensor, dan AI hanya disimulasikan.</p>
+</div>
+<div class="phone" id="phone"><div class="scr">
+<div class="status"><span id="clock">09:41</span><span>📶 🔋82%</span></div>
+
+<section class="view on" id="v-map">
+ <div class="mapbox" id="mapbox"><svg id="map" viewBox="0 0 576 800"></svg></div>
+ <div class="chips" id="chips"></div>
+ <div class="banner ol"><div><b>🚶 Jelajah Kota Lama</b><span id="steps">2.418</span> langkah · 5 foto</div><button class="btn y" style="min-height:36px;padding:2px 10px;font-size:13px" data-go="trips">Lihat</button></div>
+ <div class="mascot" id="mascot"><svg viewBox="0 0 74 84"><use href="#snappy"/></svg><div class="bubble" id="say">Haii bestie! Ketuk pin foto atau geser petanya ya 💕</div></div>
+ <div class="fabs">
+  <button class="btn w fab" id="shakeBtn" title="Simulasi goyang HP">📳</button>
+  <button class="btn w fab" data-toast="Pilih dari galeri, lokasi dibaca dari EXIF 🖼️">🖼️</button>
+  <button class="btn w fab" id="locBtn">🎯</button>
+  <button class="btn o fab big" data-go="camera" aria-label="Kamera">📷</button>
+ </div>
+ <div class="sheet" id="sheet"></div>
+</section>
+
+<section class="view" id="v-camera"><div class="cam" id="cam">
+ <svg class="scene" id="scene" viewBox="0 0 720 740" preserveAspectRatio="xMidYMid slice"></svg>
+ <svg id="compass" viewBox="0 0 200 200" style="position:absolute;left:50%;top:42%;width:190px;margin:-95px 0 0 -95px;z-index:2"></svg>
+ <div class="top"><span class="pill">📍 Tugu Pahlawan</span><span class="pill" id="dir">🧭 Utara 0°</span><span class="pill">☀️ Terang</span></div>
+ <button class="btn w back" data-go="map" aria-label="Kembali">←</button>
+ <div class="camb"><span class="pill">🕋 294°</span><button class="shut" id="shut" aria-label="Jepret"></button><span class="pill">↔ geser</span></div>
+ <div class="flash" id="flash"></div>
+ <div class="polar" id="polar"><div class="photo" id="polPhoto" style="height:150px"></div>Tugu Pahlawan ✨</div>
+</div></section>
+
+<section class="view" id="v-editor"><div class="pad ed">
+ <div style="display:flex;align-items:center;gap:10px"><button class="btn w" style="width:44px;padding:0" data-go="map">←</button><h2 style="margin:0">Entri baru</h2></div>
+ <div class="photo ol" id="edPhoto" style="margin:12px 0 0"><span>Tugu Pahlawan</span></div>
+ <div class="row" id="edTags"></div>
+ <input value="Sore di Tugu Pahlawan" aria-label="Judul">
+ <textarea id="note" placeholder="Ceritain momen ini…" aria-label="Catatan"></textarea>
+ <div class="seg" id="styleSeg"><button class="on">Formal</button><button>Santai</button><button>Suroboyoan</button></div>
+ <button class="btn y" style="width:100%" id="aiBtn">✨ Buatkan dengan AI</button>
+ <h3>Mood hari ini</h3>
+ <div class="moods" id="moods"><button>😄</button><button class="on">😌</button><button>🤩</button><button>😴</button><button>🥲</button></div>
+ <button class="btn" style="width:100%" id="save">💾 Simpan entri</button>
+</div></section>
+
+<section class="view" id="v-share"><div class="pad">
+ <div style="display:flex;align-items:center;gap:10px"><button class="btn w" style="width:44px;padding:0" id="shBack" aria-label="Kembali">←</button><h2 style="margin:0">Bagikan Jurnal</h2></div>
+ <div id="shBody" style="margin-top:12px"></div>
+</div>
+<div class="ssheet" id="ssheet"><div class="grab"></div><b style="font:800 17px 'Baloo 2'">Bagikan ke…</b><div class="apps" id="apps"></div></div>
+</section>
+
+<section class="view" id="v-trips"><div class="pad">
+ <h2>Trip kamu 🎒</h2>
+ <div id="trips"></div>
+ <div class="card ol"><h3 style="margin:0">🏅 Paspor Surabaya <span id="pcount" style="float:right"></span></h3><div style="font-size:13px;color:var(--mut)">Foto di dekat landmark = dapat stempel</div><div class="stamps" id="stamps"></div></div>
+ <button class="btn o" style="width:100%" data-toast="Trip baru dimulai! Langkah dihitung di latar 👣">＋ Mulai trip baru</button>
+</div></section>
+
+<section class="view" id="v-stats"><div class="pad">
+ <h2>Statistik 📊</h2>
+ <div class="kpis" id="kpis"></div>
+ <div class="card ol" style="margin-top:14px"><h3 style="margin:0">Foto per bulan</h3><div class="bars" id="bars"></div></div>
+ <div class="card ol"><h3 style="margin:0 0 4px">Tag terfavorit</h3><div id="tagbars"></div></div>
+ <div class="card ol" style="display:flex;gap:12px;align-items:center"><svg id="rose" viewBox="0 0 120 120" width="116" height="116" style="flex:none"></svg><div><h3 style="margin:0">Arah favorit</h3><div style="font-size:14px">Kamu paling sering motret menghadap <b>Utara</b> 🧭</div></div></div>
+</div></section>
+
+<section class="view" id="v-settings"><div class="pad">
+ <h2>Pengaturan ⚙️</h2>
+ <div class="card ol" id="toggles"></div>
+ <div class="card ol"><h3 style="margin:0 0 8px">Tema</h3><div class="seg" id="theme"><button>☀️ Terang</button><button>🌙 Gelap</button><button class="on">🔆 Auto</button></div><small style="color:var(--mut)">Auto ikut sensor cahaya</small></div>
+ <div class="card ol"><h3 style="margin:0 0 6px">Sensor HP ini</h3><div id="sensors"></div></div>
+</div></section>
+
+<nav class="nav" id="nav">
+ <button class="on" data-go="map"><b>🗺️</b>Peta</button>
+ <button data-go="trips"><b>🎒</b>Trip</button>
+ <button data-go="stats"><b>📊</b>Statistik</button>
+ <button data-go="settings"><b>⚙️</b>Atur</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="card ol"><svg viewBox="0 0 74 84" width="90" height="100"><use href="#snappy"/></svg><h2 style="margin:4px 0">Stempel baru!</h2><div style="font-weight:700">Tugu Pahlawan masuk Paspor Surabaya 🏛️</div><div style="height:14px"></div><button class="btn y" id="okStamp">Yay, lucu banget! 💕</button></div></div>
+<div class="confetti" id="confetti"></div>
+</div></div>
+</div></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+ <g id="snappy" stroke="#5a2346" stroke-width="3" stroke-linejoin="round">
+  <ellipse cx="37" cy="80" rx="18" ry="3" fill="rgba(0,0,0,.2)" stroke="none"/>
+  <path d="M27 70l-4 8M47 70l4 8" stroke-linecap="round"/>
+  <path d="M37 76C20 58 8 46 8 31a29 29 0 0 1 58 0c0 15-12 27-29 45z" fill="#ff6fae"/>
+  <path d="M16 22a24 24 0 0 1 14-12" stroke="#fff" stroke-linecap="round" fill="none" opacity=".7"/>
+  <path d="M50 8l-10-6v12zM50 8l10-6v12z" fill="#ff3d8b"/><circle cx="50" cy="8" r="3.5" fill="#ffc2dc"/>
+  <circle cx="37" cy="31" r="15" fill="#fff"/><circle cx="37" cy="31" r="8" fill="#5a2346"/><circle cx="40" cy="28" r="3" fill="#fff" stroke="none"/>
+  <path d="M26 18l-3-4M31 15l-1-4M37 14v-4" stroke-linecap="round" stroke-width="2.5"/>
+  <circle cx="18" cy="44" r="4" fill="#ff3d8b" stroke="none" opacity=".8"/><circle cx="56" cy="44" r="4" fill="#ff3d8b" stroke="none" opacity=".8"/>
+  <path d="M31 51q6 5 12 0" fill="none" stroke-linecap="round"/>
+ </g>
+</defs></svg>
+
+<script>
+{
+const $=id=>document.getElementById(id),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const P=[
+ {id:1,t:"Tugu Pahlawan",x:250,y:330,a:0,c:"#ff6fae",e:"🏛️",tags:["monumen","langit"],trip:"Jelajah Kota Lama",time:"Hari ini 15.42"},
+ {id:2,t:"House of Sampoerna",x:170,y:250,a:80,c:"#b98cff",e:"🏠",tags:["bangunan","museum"],trip:"Jelajah Kota Lama",time:"Hari ini 13.10"},
+ {id:3,t:"Jalan Tunjungan",x:300,y:450,a:200,c:"#ff3d8b",e:"🌃",tags:["jalan","malam"],trip:"Jelajah Kota Lama",time:"Hari ini 18.05"},
+ {id:4,t:"Monumen Kapal Selam",x:380,y:500,a:300,c:"#5b8cff",e:"🚢",tags:["kapal","monumen"],trip:"Akhir Pekan Timur",time:"28 Nov 10.20"},
+ {id:5,t:"Masjid Al-Akbar",x:330,y:650,a:20,c:"#ffc2dc",e:"🕌",tags:["masjid","langit"],trip:"Akhir Pekan Timur",time:"29 Nov 06.15"},
+ {id:6,t:"Suramadu",x:470,y:180,a:60,c:"#7dd3fc",e:"🌉",tags:["jembatan","laut"],trip:"Akhir Pekan Timur",time:"29 Nov 17.30"}];
+const D=["Utara","Timur Laut","Timur","Tenggara","Selatan","Barat Daya","Barat","Barat Laut"],dn=a=>D[Math.round(((a%360)+360)%360/45)%8];
+const chips=["Semua","Jelajah Kota Lama","Akhir Pekan Timur","#monumen","#langit"];let filter="Semua";
+const vis=p=>filter==="Semua"||p.trip===filter||(filter[0]==="#"&&p.tags.includes(filter.slice(1)));
+let tt;function toast(m){$("toast").textContent=m;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),2300)}
+function say(m){$("say").textContent=m;const s=$("mascot").querySelector("svg");s.style.animation="none";s.offsetWidth;s.style.animation="boing .5s,bob 2.4s ease-in-out .5s infinite"}
+function drawChips(){$("chips").innerHTML=chips.map(c=>`<button class="chip ${c===filter?"on":""}">${c}</button>`).join("");
+ $$(".chip").forEach((b,i)=>b.onclick=()=>{filter=chips[i];drawChips();drawMap();say(filter==="Semua"?"Semua foto tampil lagi!":`Cuma nampilin ${filter} nih 🔍`)})}
+function drawMap(){let s=`<rect width="576" height="800" fill="var(--land)"/>`;
+ for(let i=0;i<11;i++)for(let j=0;j<14;j++)if((i*7+j*3)%5)s+=`<rect x="${i*54+10}" y="${j*58+12}" width="36" height="38" rx="9" fill="${(i+j)%4?"#fff":"#eadcff"}" stroke="#5a2346" stroke-width="2" opacity=".55"/>`;
+ s+=`<path d="M520 0C470 160 560 260 500 400S560 640 510 800H576V0Z" fill="var(--sky)" stroke="#5a2346" stroke-width="3"/>`;
+ s+=`<path d="M0 520C90 490 170 560 220 600" stroke="var(--sky)" stroke-width="22" fill="none" stroke-linecap="round"/>`;
+ [[300,250,90,70],[60,700,120,70],[420,320,60,90]].forEach(r=>s+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="18" fill="var(--grass)" stroke="#5a2346" stroke-width="3"/><text x="${r[0]+r[2]/2}" y="${r[1]+r[3]/2+8}" font-size="22" text-anchor="middle">🌳</text>`);
+ [[0,390,576,360],[270,0,290,800],[0,640,576,680],[130,0,150,800],[420,800,440,0],[0,200,576,240]].forEach(r=>s+=`<line x1="${r[0]}" y1="${r[1]}" x2="${r[2]}" y2="${r[3]}" stroke="#5a2346" stroke-width="18" stroke-linecap="round"/><line x1="${r[0]}" y1="${r[1]}" x2="${r[2]}" y2="${r[3]}" stroke="var(--road)" stroke-width="12" stroke-linecap="round"/><line x1="${r[0]}" y1="${r[1]}" x2="${r[2]}" y2="${r[3]}" stroke="#ffc2dc" stroke-width="2" stroke-dasharray="10 10"/>`);
+ const rt=[2,1,3].map(i=>P[i-1]).filter(vis);
+ if(rt.length>1)s+=`<polyline points="${rt.map(p=>p.x+","+p.y).join(" ")}" fill="none" stroke="#b98cff" stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round"/>`;
+ s+=`<g><circle cx="280" cy="380" r="22" fill="#5b8cff" opacity=".25"><animate attributeName="r" values="14;28;14" dur="2s" repeatCount="indefinite"/></circle><circle cx="280" cy="380" r="9" fill="#5b8cff" stroke="#5a2346" stroke-width="3"/></g>`;
+ P.forEach(p=>{s+=`<g class="pin ${vis(p)?"":"dim"}" data-id="${p.id}">
+  <path d="M${p.x} ${p.y}L${p.x-22} ${p.y-60}A64 64 0 0 1 ${p.x+22} ${p.y-60}Z" fill="${p.c}" opacity=".35" stroke="#5a2346" stroke-width="2" stroke-dasharray="4 4" transform="rotate(${p.a} ${p.x} ${p.y})"/>
+  <path d="M${p.x} ${p.y}c-12-14-20-22-20-32a20 20 0 0 1 40 0c0 10-8 18-20 32z" fill="${p.c}" stroke="#5a2346" stroke-width="3"/>
+  <circle cx="${p.x}" cy="${p.y-32}" r="13" fill="#fff" stroke="#5a2346" stroke-width="2"/><text x="${p.x}" y="${p.y-26}" font-size="15" text-anchor="middle">${p.e}</text></g>`});
+ $("map").innerHTML=s}
+function openSheet(id){const p=P.find(q=>q.id===id);
+ $("sheet").innerHTML=`<div class="photo" style="background:${scene(p)}"><span>${p.e} ${p.t}</span></div>
+ <div class="row"><span class="tg t">🕒 ${p.time}</span><span class="tg t">🧭 ${dn(p.a)}</span>${p.tags.map(t=>`<span class="tg">#${t}</span>`).join("")}</div>
+ <div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="detail">Lihat detail</button><button class="btn y" id="shareS">📤 Bagikan</button><button class="btn w" id="closeS" aria-label="Tutup">✕</button></div>`;
+ $("shareS").onclick=()=>openShare({kind:"entry",p});
+ $("sheet").classList.add("on");say(`${p.t}! Fotonya menghadap ${dn(p.a)} 🧭`);
+ $("closeS").onclick=()=>$("sheet").classList.remove("on");$("detail").onclick=()=>toast("Detail: zoom, bagikan, buka di peta 🔍")}
+const scene=p=>`linear-gradient(${p.c} 0 55%,#5a2346 55% 57%,var(--grass) 57%)`;
+// drag-to-pan map
+let ox=0,oy=0,sx,sy,drag=false,moved=false;const mb=$("mapbox");
+let downPin=null;
+mb.onpointerdown=e=>{drag=true;moved=false;downPin=e.target.closest(".pin");sx=e.clientX-ox;sy=e.clientY-oy;mb.setPointerCapture(e.pointerId);mb.style.cursor="grabbing"};
+mb.onpointermove=e=>{if(!drag)return;const nx=Math.max(-100,Math.min(110,e.clientX-sx)),ny=Math.max(-90,Math.min(110,e.clientY-sy));if(Math.abs(nx-ox)+Math.abs(ny-oy)>2)moved=true;ox=nx;oy=ny;$("map").style.transform=`translate(${ox}px,${oy}px)`};
+mb.onpointerup=e=>{drag=false;mb.style.cursor="grab";if(!moved){if(downPin)openSheet(+downPin.dataset.id);else $("sheet").classList.remove("on")}};
+$("locBtn").onclick=()=>{ox=0;oy=0;const m=$("map");m.style.transition="transform .5s cubic-bezier(.2,1.4,.4,1)";m.style.transform="";setTimeout(()=>m.style.transition="",500);say("Kamu lagi di Jl. Tunjungan 📍")};
+$("mascot").onclick=()=>{const tips=["Goyang HP buat buka kamera cepat 📳","Tekan lama di peta: cari foto yang menghadap titik itu 🔦","Kumpulin semua stempel paspor ya! 🏅","Pin yang redup = kefilter 😉"];say(tips[Math.floor(Math.random()*tips.length)])};
+$("shakeBtn").onclick=()=>{const ph=$("phone");ph.classList.remove("shake");ph.offsetWidth;ph.classList.add("shake");if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){};setTimeout(()=>go("camera"),500)};
+function go(v){$$(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===v));
+ $("nav").style.display=v==="camera"||v==="editor"||v==="share"?"none":"flex";$("sheet").classList.remove("on");$("ssheet").classList.remove("on");$("polar").classList.remove("on");
+ if(v==="stats")drawStats();if(v==="camera")drawCompass()}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go);const t=e.target.closest("[data-toast]");if(t)toast(t.dataset.toast)});
+// camera: drag horizontally to turn, compass and scene follow
+let hd=0,cx0=null,hd0=0;const cam=$("cam");
+$("scene").innerHTML=(()=>{let s=`<rect width="720" height="740" fill="#ffc8dd"/><rect width="720" height="420" fill="#ffd6f0"/><circle cx="560" cy="160" r="50" fill="#ffc2dc" stroke="#5a2346" stroke-width="4"/>`;
+ [[80,90],[300,60],[480,110]].forEach(c=>s+=`<g fill="#fff" stroke="#5a2346" stroke-width="3"><ellipse cx="${c[0]}" cy="${c[1]}" rx="44" ry="20"/><ellipse cx="${c[0]+30}" cy="${c[1]-10}" rx="28" ry="18"/></g>`);
+ s+=`<path d="M340 420L352 150 360 120 368 150 380 420Z" fill="#fff" stroke="#5a2346" stroke-width="4"/><rect x="300" y="410" width="120" height="30" fill="#e7e5e4" stroke="#5a2346" stroke-width="4"/>`;
+ [60,170,520,630].forEach((x,i)=>s+=`<rect x="${x}" y="${300+i%2*30}" width="80" height="${120-i%2*30}" fill="${["#b98cff","#ff6fae","#ff3d8b","#5b8cff"][i]}" stroke="#5a2346" stroke-width="4"/>`);
+ return s+`<rect y="440" width="720" height="300" fill="#c8f7dc" stroke="#5a2346" stroke-width="4"/>`})();
+function drawCompass(){let s=`<circle cx="100" cy="100" r="90" fill="rgba(255,255,255,.85)" stroke="#5a2346" stroke-width="4"/><g transform="rotate(${-hd} 100 100)">`;
+ for(let i=0;i<36;i++)s+=`<line x1="100" y1="14" x2="100" y2="${i%9?22:30}" stroke="#5a2346" stroke-width="${i%9?2:4}" stroke-linecap="round" transform="rotate(${i*10} 100 100)"/>`;
+ ["U","T","S","B"].forEach((l,i)=>s+=`<text x="100" y="52" fill="${i?"#5a2346":"#ff3d8b"}" font-size="20" font-family="Baloo 2" font-weight="800" text-anchor="middle" transform="rotate(${i*90} 100 100)">${l}</text>`);
+ s+=`<text x="100" y="72" font-size="16" text-anchor="middle" transform="rotate(294 100 100)">🕋</text></g><path d="M100 2l10 20h-20z" fill="#b98cff" stroke="#5a2346" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="100" r="6" fill="#5a2346"/>`;
+ $("compass").innerHTML=s;const a=((hd%360)+360)%360;$("dir").textContent=`🧭 ${dn(a)} ${Math.round(a)}°`;$("scene").style.transform=`translateX(${-((hd+180)%360-180)*1.2}px)`}
+cam.onpointerdown=e=>{if(e.target.closest("button"))return;cx0=e.clientX;hd0=hd;cam.setPointerCapture(e.pointerId)};
+cam.onpointermove=e=>{if(cx0===null)return;hd=hd0-(e.clientX-cx0)*.6;drawCompass()};
+cam.onpointerup=()=>cx0=null;
+$("shut").onclick=()=>{$("flash").style.opacity=1;setTimeout(()=>{$("flash").style.opacity=0;$("polPhoto").style.background=scene(P[0]);$("polar").classList.add("on")},150);setTimeout(()=>go("editor"),1300)};
+// editor
+let tags=["monumen","langit","awan"];
+function drawTags(){$("edTags").innerHTML=`<span class="tg t">📍 Tugu Pahlawan</span><span class="tg t">🧭 ${dn(hd)}</span><span class="tg p">☀️ EV 13</span>`+tags.map((t,i)=>`<span class="tg">#${t}<button data-i="${i}" aria-label="Hapus">✕</button></span>`).join("");
+ $$("#edTags button").forEach(b=>b.onclick=()=>{tags.splice(+b.dataset.i,1);drawTags()})}
+$("edPhoto").style.background=scene(P[0]);drawTags();
+const caps={Formal:"Sore yang tenang di Tugu Pahlawan. Monumen setinggi 41 meter ini berdiri gagah di bawah langit cerah, mengingatkan semangat 10 November 1945.",
+ Santai:"Mampir ke Tugu Pahlawan pas langitnya lagi cakep banget! Adem, sepi, pas buat foto-foto santai 😎",
+ Suroboyoan:"Rek, sore iki nang Tugu Pahlawan langite apik pol! Ojok lali mampir lek nang Suroboyo, cak 🔥"};
+let style="Formal";$$("#styleSeg button").forEach(b=>b.onclick=()=>{style=b.textContent;$$("#styleSeg button").forEach(x=>x.classList.toggle("on",x===b))});
+$("aiBtn").onclick=()=>{const b=$("aiBtn"),txt=caps[style];b.disabled=true;b.textContent="🤔 Mikir dulu…";$("note").value="";let i=0;
+ setTimeout(()=>{b.textContent="✍️ Nulis…";const iv=setInterval(()=>{$("note").value=txt.slice(0,i+=2);if(i>=txt.length){clearInterval(iv);b.disabled=false;b.textContent="✨ Bikin ulang";toast(`Caption gaya ${style} siap! ↩️ Bisa diurungkan`)}},22)},700)};
+$$("#moods button").forEach(b=>b.onclick=()=>$$("#moods button").forEach(x=>x.classList.toggle("on",x===b)));
+let stamped=false;
+$("save").onclick=()=>{if(stamped){go("map");toast("Tersimpan! 💾");return}$("modal").classList.add("on");confetti()};
+$("okStamp").onclick=()=>{$("modal").classList.remove("on");stamped=true;drawTrips(true);go("trips");toast("Stempel Tugu Pahlawan ditempel! 🏛️")};
+function confetti(){const c=$("confetti"),col=["#ff6fae","#ffc2dc","#b98cff","#ff3d8b","#5b8cff"];c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%5]};animation-delay:${Math.random()*.5}s;border-radius:${i%3?2:50}%"></i>`).join("");setTimeout(()=>c.innerHTML="",2300)}
+// trips
+const T=[{n:"Jelajah Kota Lama",d:"Hari ini",f:5,s:"2.418",k:"1,7",act:1,c:"#ffd6ea",ids:[2,1,3],tl:["13.10 House of Sampoerna 🏠","15.42 Tugu Pahlawan 🏛️","18.05 Jalan Tunjungan 🌃"]},
+ {n:"Akhir Pekan Timur",d:"28–29 Nov",f:12,s:"14.302",k:"10,0",c:"#eadcff",ids:[4,5,6],tl:["Sab 10.20 Kapal Selam 🚢","Min 06.15 Al-Akbar 🕌","Min 17.30 Suramadu 🌉"]},
+ {n:"Kuliner Malam",d:"15 Nov",f:8,s:"6.120",k:"4,3",c:"#ffe4ef",ids:[3,2],tl:["19.00 Rawon Setan 🍲","21.30 Lontong Balap 🍢"]}];
+const L=[["Tugu Pahlawan","🏛️"],["Sampoerna","🏠"],["Kapal Selam","🚢"],["Al-Akbar","🕌"],["Suramadu","🌉"],["KBS","🦒"],["Balai Kota","🏢"],["Jembatan Merah","🌁"]];
+function drawTrips(fresh){$("trips").innerHTML=T.map(t=>`<div class="trip ol"><div class="hd" style="background:${t.c};color:#5a2346"><div><b>${t.n}</b><div style="font-size:13px">${t.d}</div></div>${t.act?'<span class="act">● AKTIF</span>':"<span>▾</span>"}</div><div class="bd"><span>📷 ${t.f}</span><span>👣 ${t.s}</span><span>📏 ${t.k} km</span></div><div class="tl">${t.tl.map(x=>`<div>${x}</div>`).join("")}<button class="btn y" style="width:100%;margin-top:8px;min-height:40px" data-share="${T.indexOf(t)}">📤 Bagikan trip ini</button></div></div>`).join("");
+ $$(".trip").forEach(el=>el.onclick=e=>{const b=e.target.closest("[data-share]");if(b){openShare({kind:"trip",t:T[+b.dataset.share]});return}el.classList.toggle("open")});
+ const got=[stamped,1,1,1,1,0,0,0];$("stamps").innerHTML=L.map((l,i)=>`<div class="st ${got[i]?"got":""} ${fresh&&i===0?"new":""}"><i>${got[i]?l[1]:"?"}</i>${l[0]}</div>`).join("");
+ $("pcount").textContent=got.filter(Boolean).length+"/8"}
+// ---------- Bagikan jurnal ----------
+const ROADS=[[0,390,576,360],[270,0,290,800],[0,640,576,680],[130,0,150,800],[420,800,440,0],[0,200,576,240]];
+let SH=null,follow=true,pan={x:0,y:0};
+function pinCol(i,n){return n>1&&i===0?"#34A853":i===n-1?"#EA4335":"#4285F4"}
+function routeSvg(pts,fol,pz){
+ const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),pad=90;
+ let x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+ const w=Math.max(x1-x0,260),h=Math.max(y1-y0,220);x0-=(w-(x1-x0))/2;y0-=(h-(y1-y0))/2;
+ let s=`<svg viewBox="${x0-pz.x} ${y0-pz.y} ${w} ${h}" preserveAspectRatio="xMidYMid slice"><rect x="-300" y="-300" width="1200" height="1400" fill="#f1f3f4"/>`;
+ for(let i=0;i<11;i++)for(let j=0;j<14;j++)if((i*7+j*3)%5)s+=`<rect x="${i*54+10}" y="${j*58+12}" width="36" height="38" rx="4" fill="#e8eaed"/>`;
+ s+=`<path d="M520 -300C470 160 560 260 500 400S560 640 510 1100H900V-300Z" fill="#aadaff"/>`;
+ [[300,250,90,70],[60,700,120,70],[420,320,60,90]].forEach(r=>s+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="10" fill="#c8e6c9"/>`);
+ ROADS.forEach(r=>s+=`<line x1="${r[0]}" y1="${r[1]}" x2="${r[2]}" y2="${r[3]}" stroke="#dadce0" stroke-width="14" stroke-linecap="round"/><line x1="${r[0]}" y1="${r[1]}" x2="${r[2]}" y2="${r[3]}" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`);
+ if(pts.length>1){let d=`M${pts[0].x} ${pts[0].y}`;
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];d+=fol?` L${a.x} ${(a.y+b.y)/2} L${b.x} ${(a.y+b.y)/2} L${b.x} ${b.y}`:` L${b.x} ${b.y}`}
+  s+=`<path d="${d}" fill="none" stroke="#1A56C4" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#4285F4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`}
+ pts.forEach((p,i)=>{const c=pinCol(i,pts.length);s+=`<path d="M${p.x} ${p.y}c-9-11-15-16-15-24a15 15 0 0 1 30 0c0 8-6 13-15 24z" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${p.x}" y="${p.y-19}" font-size="14" font-weight="800" fill="#fff" text-anchor="middle" font-family="Baloo 2">${i+1}</text>`});
+ return s+`</svg>`}
+function shPts(){return SH.kind==="trip"?SH.t.ids.map(i=>P[i-1]):[SH.p]}
+function shTitle(){return SH.kind==="trip"?SH.t.n:SH.p.t}
+function openShare(ctx){SH=ctx;follow=true;pan={x:0,y:0};go("share");shOptions()}
+$("shBack").onclick=()=>{if(SH.step==="options"){go(SH.kind==="trip"?"trips":"map")}else shOptions()};
+function shOptions(){SH.step="options";const trip=SH.kind==="trip";
+ const ill1=`<div style="background:#fff;border:2px solid #eee;padding:4px 4px 12px;transform:rotate(-7deg)"><div style="width:44px;height:44px;background:linear-gradient(#ffd6f0,#ff6fae)"></div></div>`;
+ const ill2=`<div style="position:absolute;inset:0">${routeSvg(shPts(),true,{x:0,y:0})}</div>`;
+ const ill3=`<div style="font-size:38px">🖼️</div>`;
+ const o=[["pola",ill1,"Kartu Polaroid","Foto dalam bingkai polaroid lengkap dengan judul, lokasi, dan tanggal."],
+  ["map",ill2,trip?"Poster Rute":"Poster Lokasi",trip?"Rute ala Google Maps: pin bernomor, foto tiap tempat, dan statistik.":"Foto besar plus peta titik lokasi, pas untuk story."]];
+ if(!trip)o.push(["orig",ill3,"Foto Asli","Kirim file foto aslinya tanpa bingkai."]);
+ $("shBody").innerHTML=`<p style="margin:0 0 12px;font-size:14px;color:var(--mut)">Pilih bentuk kartu untuk "${shTitle()}", lalu kirim ke medsos atau simpan di HP.</p>`+
+  o.map(x=>`<button class="opt ol" data-o="${x[0]}"><span class="ill">${x[1]}</span><span><b>${x[2]}</b><small>${x[3]}</small></span><span class="chev">›</span></button>`).join("");
+ $$("#shBody .opt").forEach(b=>b.onclick=()=>{const k=b.dataset.o;if(k==="pola")shPreview("pola");else if(k==="map")shMap();else shareSheet()})}
+function shMap(){SH.step="map";const trip=SH.kind==="trip";
+ $("shBody").innerHTML=`<p style="margin:0 0 10px;font-size:14px;color:var(--mut)">Geser peta sampai pas, lalu buat poster.</p>
+ <div class="gmap" id="gm" style="aspect-ratio:${trip?"960/860":"960/580"}"><div id="gmIn" style="position:absolute;inset:0"></div><span class="osm">© OpenStreetMap contributors</span></div>
+ ${trip?`<div class="set" style="border:0"><div>🛣️ Ikuti jalan (online)<small id="folNote">Rute dihitung server OSRM. Matikan untuk garis lurus.</small></div><button class="sw ${follow?"on":""}" id="folSw" aria-label="Ikuti jalan"></button></div>`:""}
+ <button class="btn o" style="width:100%;margin-top:10px" id="mkPoster">🗺️ Buat poster</button>`;
+ const draw=()=>$("gmIn").innerHTML=routeSvg(shPts(),follow,pan);draw();
+ if(trip)$("folSw").onclick=e=>{follow=!follow;e.currentTarget.classList.toggle("on",follow);draw()};
+ const gm=$("gm");let st=null;
+ gm.onpointerdown=e=>{st={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y};gm.setPointerCapture(e.pointerId)};
+ gm.onpointermove=e=>{if(!st)return;const k=300/gm.clientWidth;pan={x:Math.max(-120,Math.min(120,st.px+(e.clientX-st.x)*k)),y:Math.max(-120,Math.min(120,st.py+(e.clientY-st.y)*k))};draw()};
+ gm.onpointerup=()=>st=null;
+ $("mkPoster").onclick=()=>shPreview("map")}
+function posterHtml(kind){const pts=shPts(),cover=pts[0],trip=SH.kind==="trip";
+ if(kind==="pola")return`<div class="poster pola"><span class="tape"></span><div class="pc"><div class="ph" style="background:${scene(cover)}">${cover.e}</div><h4>${shTitle()}</h4><div class="ploc">📍 ${trip?SH.t.f+" foto perjalanan":cover.t+", Surabaya"}</div><div class="pmeta">${trip?SH.t.d+" · "+SH.t.k+" km":cover.time+" · 🧭 "+dn(cover.a)+" · 😌"}</div></div><div class="pfoot">📍 SnapMap · Jurnal Perjalanan</div></div>`;
+ if(trip)return`<div class="poster rp"><div class="top"><h4>${SH.t.n}</h4><div style="font-size:12px">${SH.t.d}</div></div><div class="mapc">${routeSvg(pts,follow,pan)}</div>
+  <div class="pills"><span>📷 ${SH.t.f}</span><span>📏 ${SH.t.k} km</span><span>👣 ${SH.t.s}</span></div>
+  ${pts.map((p,i)=>`<div class="stop"><i style="background:${pinCol(i,pts.length)}">${i+1}</i><span class="th" style="background:${scene(p)}">${p.e}</span><span><b>${p.t}</b><small>${p.time}</small></span></div>`).join("")}<div class="pfoot" style="padding-bottom:10px">📍 SnapMap · Jurnal Perjalanan</div></div>`;
+ return`<div class="poster ep" style="background:#fff5f9"><div class="ph" style="background:${scene(cover)}"><span style="margin:0 auto 40px">${cover.e}</span><h4>${cover.t}</h4></div><div class="mapc">${routeSvg(pts,false,pan)}</div><div style="padding:0 12px"><div class="ploc">📍 ${cover.t}, Surabaya</div><div class="pmeta">${cover.time} · 🧭 ${dn(cover.a)}</div></div><div class="pfoot" style="padding-bottom:10px">📍 SnapMap · Jurnal Perjalanan</div></div>`}
+function shPreview(kind){SH.step="preview";
+ $("shBody").innerHTML=`<div style="display:grid;place-items:center;height:300px" id="rend"><div style="text-align:center"><svg viewBox="0 0 74 84" width="70" height="80" style="animation:bob 1s infinite"><use href="#snappy"/></svg><div style="font:800 14px 'Baloo 2'">Menyiapkan gambar…</div></div></div>`;
+ setTimeout(()=>{$("shBody").innerHTML=`<div style="width:86%;margin:0 auto">${posterHtml(kind)}</div>
+  <div style="display:flex;gap:10px;margin-top:16px"><button class="btn" style="flex:1" id="doShare">📤 Bagikan</button><button class="btn y" style="flex:1" id="doSave">📥 Simpan ke HP</button></div>
+  <div style="display:flex;justify-content:center;gap:6px;margin-top:8px">${kind==="map"?'<button class="btn w" style="min-height:40px;font-size:13px" id="reMap">Atur ulang peta</button>':""}<button class="btn w" style="min-height:40px;font-size:13px" id="reFmt">Ganti bentuk</button></div>`;
+  $("doShare").onclick=shareSheet;$("doSave").onclick=()=>{confetti();toast("Tersimpan di galeri (Pictures/SnapMap) 📥")};
+  $("reFmt").onclick=shOptions;if($("reMap"))$("reMap").onclick=shMap},700)}
+const APPS=[["Instagram","📸","#ffc2dc"],["WhatsApp","💬","#c8f7dc"],["TikTok","🎵","#eadcff"],["X","✖️","#ffe4ef"],["Telegram","✈️","#d6f0ff"],["Gmail","✉️","#fff0f6"],["Drive","☁️","#c8f7dc"],["Lainnya","⋯","#fff"]];
+$("apps").innerHTML=APPS.map(a=>`<button data-app="${a[0]}"><i style="background:${a[2]}">${a[1]}</i>${a[0]}</button>`).join("");
+$$("#apps button").forEach(b=>b.onclick=()=>{$("ssheet").classList.remove("on");toast(`Dikirim ke ${b.dataset.app} 💕 (simulasi)`)});
+function shareSheet(){$("ssheet").classList.add("on")}
+$("v-share").addEventListener("click",e=>{if($("ssheet").classList.contains("on")&&!e.target.closest(".ssheet")&&!e.target.closest("#doShare")&&!e.target.closest('[data-o="orig"]'))$("ssheet").classList.remove("on")});
+// stats
+function drawStats(){const k=[[25,"📸 Foto","#ffd6ea"],[3,"🎒 Trip","#eadcff"],[22840,"👣 Langkah","#ffe4ef"],[16,"📏 km jalan","#c7d7ff"]];
+ $("kpis").innerHTML=k.map(x=>`<div class="kpi ol" style="background:${x[2]}"><b data-n="${x[0]}">0</b><span>${x[1]}</span></div>`).join("");
+ $$("#kpis b").forEach(b=>{const n=+b.dataset.n,t0=performance.now(),f=t=>{const p=Math.min(1,(t-t0)/1000);b.textContent=Math.round(n*(1-(1-p)**3)).toLocaleString("id-ID");if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+ const m=[["Jul",2],["Agu",4],["Sep",1],["Okt",3],["Nov",20],["Des",5]];
+ $("bars").innerHTML=m.map(x=>`<div><span>${x[1]}</span><i></i>${x[0]}</div>`).join("");
+ const tg=[["monumen",7],["langit",6],["bangunan",5],["makanan",4],["jalan",3]];
+ $("tagbars").innerHTML=tg.map(x=>`<div class="tagbar"><span>#${x[0]}</span><em></em><span>${x[1]}</span></div>`).join("");
+ setTimeout(()=>{$$("#bars i").forEach((el,i)=>el.style.height=(m[i][1]/20*78+6)+"%");$$("#tagbars em").forEach((el,i)=>el.style.width=tg[i][1]/7*100+"%")},60);
+ const r=[8,3,2,1,4,2,3,2];let s=`<circle cx="60" cy="60" r="54" fill="var(--card)" stroke="#5a2346" stroke-width="3"/>`;
+ r.forEach((v,i)=>{const R=10+v/8*40;s+=`<path d="M60 60L${60-R*.33} ${60-R*.94}A${R} ${R} 0 0 1 ${60+R*.33} ${60-R*.94}Z" fill="${i?"#ff6fae":"#ff3d8b"}" stroke="#5a2346" stroke-width="2" transform="rotate(${i*45} 60 60)"/>`});
+ $("rose").innerHTML=s+`<text x="60" y="13" font-size="11" font-weight="800" text-anchor="middle" fill="var(--txt)">U</text>`}
+// settings
+$("toggles").innerHTML=[["📳 Goyang HP = kamera","Pakai akselerometer"],["📍 Pengingat tempat baru","Saat pindah lebih dari 500 m"],["✨ AI cloud (Gemini)","Caption & cerita trip"]].map(t=>`<div class="set"><div>${t[0]}<small>${t[1]}</small></div><button class="sw on" aria-label="${t[0]}"></button></div>`).join("");
+$$("#toggles .sw").forEach(b=>b.onclick=()=>b.classList.toggle("on"));
+$$("#theme button").forEach((b,i)=>b.onclick=()=>{$$("#theme button").forEach(x=>x.classList.toggle("on",x===b));const r=document.documentElement;if(i===2)delete r.dataset.theme;else r.dataset.theme=i?"dark":"light"});
+$("sensors").innerHTML=[["🧭 Kompas",1],["🌀 Giroskop",1],["💡 Cahaya",1],["👣 Step counter",1],["📈 Step detector",0]].map(s=>`<div class="set" style="padding:6px 0">${s[0]}<span class="tg ${s[1]?"t":"p"}">${s[1]?"Ada ✓":"Tidak ada"}</span></div>`).join("");
+// live step counter on the banner
+let st=2418;setInterval(()=>{st+=Math.floor(Math.random()*3);$("steps").textContent=st.toLocaleString("id-ID")},1500);
+const n=new Date();$("clock").textContent=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+$("hearts").innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${(i*7.3+3)%100}%;font-size:${16+i%4*7}px;animation-duration:${9+i%5*2}s;animation-delay:${-i*1.3}s">${["💖","🎀","✨","💕","🌸"][i%5]}</i>`).join("");
+drawChips();drawMap();drawTrips();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema XML minimal; tampilan sebenarnya diatur oleh SnapMapTheme (Compose). -->
+    <style name="Theme.SnapMap" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/snapmap_background_light</item>
+    </style>
+</resources>

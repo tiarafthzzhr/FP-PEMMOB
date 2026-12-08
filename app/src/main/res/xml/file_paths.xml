@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Hanya folder foto yang boleh dibagikan -->
+    <files-path name="photos" path="photos/" />
+    <!-- Poster/polaroid sementara untuk share sheet -->
+    <cache-path name="shared" path="shared/" />
+</paths>
