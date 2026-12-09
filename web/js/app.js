@@ -869,7 +869,7 @@ function renderTrips() {
   const at = activeTrip();
   const body = $("tripsBody");
   body.innerHTML = `<h2>Trip kamu 🎒</h2>
-    ${at ? "" : '<button class="btn full" id="tpNew" style="margin-bottom:16px">＋ Mulai trip baru</button>'}
+    <button class="btn o full" id="tpNew" style="margin-bottom:16px">＋ Mulai trip baru</button>
     ${trips.length ? trips.map((t) => {
       const list = tripEntries(t.id);
       const cover = tripCover(t);
@@ -960,8 +960,12 @@ function sensorHtml() {
     <p class="muted" style="margin:6px 0 0;font-size:12px">Step counter & sensor cahaya hanya bisa dibaca di aplikasi Android.</p></div>`;
 }
 async function startTrip() {
+  // Hanya satu trip aktif: trip yang sedang berjalan diakhiri dulu (dengan konfirmasi)
+  const at = activeTrip();
+  if (at && !(await confirmBox("Ada trip yang masih aktif", `"${at.title}" akan diakhiri supaya foto baru masuk ke trip yang baru.`, "Akhiri & lanjut"))) return;
   const title = await promptBox("Mulai trip baru", "", "Mulai 🚀", "mis. Jelajah Kota Lama");
   if (!title) return;
+  if (at) await saveTrip({ ...at, endTime: Date.now() });
   const id = await saveTrip({ title, startTime: Date.now(), endTime: null, coverId: null });
   await reload();
   confetti();

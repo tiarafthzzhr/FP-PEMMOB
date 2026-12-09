@@ -189,7 +189,7 @@ textarea.field { min-height: 96px; resize: vertical; }
 .seg { display: flex; gap: 6px; margin-bottom: 10px; }
 .seg button { flex: 1; font: 800 13px "Baloo 2"; border: 3px solid var(--ink); border-radius: 14px; background: var(--card); padding: 6px 2px; cursor: pointer; min-height: 44px; }
 .seg button.on { background: var(--hot); color: #fff; box-shadow: 3px 3px 0 var(--ink); }
-.stamps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.stamps { display: grid; grid-template-columns: repeat(4, minmax(0, 96px)); justify-content: space-around; gap: 10px; margin-top: 10px; }
 .stamp { aspect-ratio: 1; border-radius: 50%; border: 3px dashed var(--mut); display: grid; place-items: center; text-align: center; font: 800 10px/1.1 "Baloo 2"; color: var(--mut); padding: 4px; }
 .stamp i { font-style: normal; font-size: 20px; display: block; }
 .stamp.got { border: 3px solid var(--ink); background: var(--soft); color: var(--ink); transform: rotate(-10deg); box-shadow: 2px 2px 0 var(--ink); }
