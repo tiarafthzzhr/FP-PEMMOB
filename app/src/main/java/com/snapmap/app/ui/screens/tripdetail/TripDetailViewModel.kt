@@ -11,7 +11,10 @@ import com.snapmap.app.data.local.entity.PhotoEntryEntity
 import com.snapmap.app.data.local.entity.TripEntity
 import com.snapmap.app.data.local.entity.isActive
 import com.snapmap.app.data.local.relation.photosByTime
+import com.snapmap.app.data.repository.LocationRepository
 import com.snapmap.app.data.repository.TripRepository
+import kotlinx.coroutines.flow.asStateFlow
+import org.osmdroid.util.GeoPoint
 import com.snapmap.app.service.TripServiceController
 import com.snapmap.app.ui.navigation.Screen
 import com.snapmap.app.util.DateFormatter
@@ -61,10 +64,21 @@ class TripDetailViewModel @Inject constructor(
     private val tripRepository: TripRepository,
     private val serviceController: TripServiceController,
     private val aiRepository: AiRepository,
+    private val locationRepository: LocationRepository,
 ) : ViewModel() {
 
     private val tripId: Long = savedStateHandle[Screen.ARG_TRIP_ID] ?: Screen.NO_ID
     private val summary = MutableStateFlow(SummaryState())
+
+    /** Posisi GPS sekarang: ditampilkan di Peta Trip selama trip aktif belum punya foto berlokasi. */
+    private val _here = MutableStateFlow<GeoPoint?>(null)
+    val here: StateFlow<GeoPoint?> = _here.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            _here.value = locationRepository.getFreshLocation(highAccuracy = false)?.let { GeoPoint(it.latitude, it.longitude) }
+        }
+    }
     private var deleting = false
 
     private val _events = Channel<TripDetailEvent>(Channel.BUFFERED)

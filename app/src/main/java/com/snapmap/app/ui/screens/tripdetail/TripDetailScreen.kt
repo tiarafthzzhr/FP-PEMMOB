@@ -69,6 +69,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -240,7 +241,8 @@ fun TripDetailScreen(
                     SummaryCard(it, onGenerate = viewModel::generateSummary)
                 }
             } else {
-                TripMap(state.locatedPhotos, onOpenEntry)
+                val here by viewModel.here.collectAsStateWithLifecycle()
+                TripMap(state.locatedPhotos, onOpenEntry, here = if (state.isActive) here else null)
             }
         }
     }
@@ -481,7 +483,7 @@ private fun TimelineRow(
 
 /** Peta trip: semua foto berlokasi + polyline rute sesuai urutan waktu. */
 @Composable
-private fun TripMap(photos: List<PhotoEntryEntity>, onOpenEntry: (Long) -> Unit) {
+private fun TripMap(photos: List<PhotoEntryEntity>, onOpenEntry: (Long) -> Unit, here: GeoPoint? = null) {
     val mapView = rememberMapView()
     val scope = rememberCoroutineScope()
     val accent = MaterialTheme.colorScheme.secondary.toArgb()
@@ -489,20 +491,32 @@ private fun TripMap(photos: List<PhotoEntryEntity>, onOpenEntry: (Long) -> Unit)
     val layer = remember(mapView) {
         PhotoMarkerLayer(mapView, scope, accent, cluster, clusteringEnabled = false, onPhotoClick = onOpenEntry)
     }
-    LaunchedEffect(photos) {
+    // Trip aktif tanpa foto berlokasi: tampilkan titik posisi sekarang agar peta tidak kosong
+    val showHere = photos.isEmpty() && here != null
+    LaunchedEffect(photos, here) {
         layer.submit(photos.map { MapPhoto(it.id, it.latitude!!, it.longitude!!, it.thumbnailPath, it.azimuthDegrees) })
         layer.setRoute(photos.map { GeoPoint(it.latitude!!, it.longitude!!) })
-        layer.zoomToAll(animated = false)
+        if (showHere) {
+            layer.setUserLocation(here, accent)
+            mapView.controller.setZoom(17.0)
+            mapView.controller.setCenter(here)
+        } else {
+            layer.setUserLocation(null, accent)
+            layer.zoomToAll(animated = false)
+        }
     }
-    Box(Modifier.fillMaxSize()) {
-        AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+    // clipToBounds: MapView jangan menggambar di atas statistik & tab
+    Box(Modifier.fillMaxSize().clipToBounds()) {
+        AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize().clipToBounds())
         if (photos.isEmpty()) {
             Text(
-                stringResource(R.string.trip_no_located_photos),
+                stringResource(if (showHere) R.string.trip_map_here else R.string.trip_no_located_photos),
+                style = if (showHere) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
                 modifier = Modifier
-                    .align(Alignment.Center)
+                    .align(if (showHere) Alignment.TopCenter else Alignment.Center)
+                    .padding(12.dp)
                     .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp))
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
             )
         }
         Text(
