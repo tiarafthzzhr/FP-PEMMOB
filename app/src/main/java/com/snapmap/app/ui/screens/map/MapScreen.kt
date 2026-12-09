@@ -91,7 +91,11 @@ import com.snapmap.app.ui.components.map.PhotoMarkerLayer
 import com.snapmap.app.ui.components.map.rememberMapView
 import com.snapmap.app.ui.components.pressScale
 import com.snapmap.app.ui.components.doodle
+import com.snapmap.app.ui.components.SnappyBubble
 import com.snapmap.app.ui.theme.Lilac
+import com.snapmap.app.ui.theme.HotPink
+import com.snapmap.app.ui.theme.SoftPink
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -254,17 +258,27 @@ fun MapScreen(
             }
         }
 
-        // Empty state: belum ada foto berlokasi sama sekali
-        AnimatedVisibility(
-            visible = !state.isLoading && state.totalPhotoCount == 0,
-            enter = fadeIn() + slideInVertically { it / 2 },
-            exit = fadeOut(),
+        // Maskot Snappy + balon kata (sama dengan web); saat kosong berisi petunjuk mulai
+        val tips = listOf(
+            "Ketuk pin foto atau geser petanya ya 💕",
+            "Goyang HP buat buka kamera cepat 📳",
+            "Kumpulin semua stempel Paspor Surabaya! 🏅",
+            "Tekan lama di peta: cari foto yang menghadap titik itu 🔦",
+            "Bagikan trip jadi poster rute ala Google Maps 🗺️",
+        )
+        var tipIdx by rememberSaveable { mutableStateOf(-1) }
+        val mascotMsg = when {
+            tipIdx >= 0 -> tips[tipIdx % tips.size]
+            !state.isLoading && state.totalPhotoCount == 0 -> stringResource(R.string.map_hint)
+            else -> "Haii! Ada ${state.totalPhotoCount} momen di petamu. Ketuk pin fotonya ya 💕"
+        }
+        SnappyBubble(
+            message = mascotMsg,
+            onTap = { tipIdx++ },
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = 16.dp, end = 96.dp, bottom = 16.dp),
-        ) {
-            EmptyHint()
-        }
+                .padding(start = 8.dp, end = 84.dp, bottom = 22.dp),
+        )
 
         // FAB: lokasi saya, galeri, kamera
         Column(
@@ -389,24 +403,28 @@ private fun MapFilterChip(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit,
 ) {
+    // Chip gaya web: pil putih bergaris tinta, terpilih = hot pink
     val interaction = remember { MutableInteractionSource() }
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leadingIcon = { Icon(icon, null, Modifier.size(18.dp)) },
-        interactionSource = interaction,
-        modifier = Modifier.pressScale(interaction, 0.92f),
-        shape = RoundedCornerShape(50),
-        colors = FilterChipDefaults.filterChipColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            selectedContainerColor = MaterialTheme.colorScheme.primary,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
-            selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimary,
-        ),
-        elevation = FilterChipDefaults.filterChipElevation(elevation = 4.dp),
-        border = null,
-    )
+    val shape = RoundedCornerShape(50)
+    Box(
+        Modifier
+            .padding(end = 2.dp, bottom = 3.dp)
+            .pressScale(interaction, 0.92f)
+            .doodle(shape, shadow = 2.dp)
+            .background(if (selected) HotPink else Color.White, shape)
+            .clickable(interactionSource = interaction, indication = null, role = Role.Tab, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 5.dp),
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            fontSize = 13.sp,
+            color = if (selected) Color.White else MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 200.dp),
+        )
+    }
 }
 
 /** Tombol peta gaya stiker: emoji di kotak bergaris tinta + bayangan tegas. */
@@ -545,20 +563,22 @@ private fun ActiveTripBanner(
         }
     }
     val interaction = remember { MutableInteractionSource() }
+    // Banner lilac bergaris tinta seperti versi web
     Surface(
         onClick = onClick,
         interactionSource = interaction,
         modifier = modifier
             .fillMaxWidth()
-            .pressScale(interaction, 0.97f),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.primary,
-        shadowElevation = 8.dp,
+            .pressScale(interaction, 0.97f)
+            .doodle(RoundedCornerShape(18.dp)),
+        shape = RoundedCornerShape(18.dp),
+        color = Lilac,
+        contentColor = Color.White,
     ) {
-        Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    trip.title,
+                    "🚶 " + trip.title,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onPrimary,
                     maxLines = 1,
@@ -575,8 +595,14 @@ private fun ActiveTripBanner(
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
                 )
             }
-            androidx.compose.material3.FilledTonalButton(onClick = onEnd) {
-                Text(stringResource(R.string.trip_end))
+            Box(
+                Modifier
+                    .doodle(RoundedCornerShape(14.dp), shadow = 3.dp)
+                    .background(SoftPink, RoundedCornerShape(14.dp))
+                    .clickable(onClick = onEnd)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            ) {
+                Text(stringResource(R.string.trip_end), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onBackground)
             }
         }
     }

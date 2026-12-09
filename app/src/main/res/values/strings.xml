@@ -192,7 +192,7 @@
     <string name="light_short_bright">Terang</string>
 
     <!-- Trip -->
-    <string name="trips_header_title">Trip Kamu</string>
+    <string name="trips_header_title">Trip kamu 🎒</string>
     <string name="trips_header_subtitle">Kumpulkan momen per perjalanan</string>
     <string name="trip_start">Mulai Trip</string>
     <string name="trip_start_dialog_title">Mulai trip baru</string>
@@ -222,6 +222,10 @@
     <string name="trip_stat_duration">Durasi</string>
     <string name="trip_no_photos">Belum ada foto di trip ini. Tekan tombol di atas untuk memotret atau memilih foto dari galeri.</string>
     <string name="add_photo_gallery">Dari galeri</string>
+    <string name="trip_start_new">Mulai trip baru</string>
+    <string name="trip_active_confirm_title">Ada trip yang masih aktif</string>
+    <string name="trip_active_confirm_body">\"%1$s\" akan diakhiri supaya foto baru masuk ke trip yang baru.</string>
+    <string name="trip_active_confirm_ok">Akhiri &amp; lanjut</string>
     <string name="trip_map_here">📍 Kamu di sini. Titik foto akan muncul setelah kamu menambah foto.</string>
     <string name="trip_add_photo">Tambah foto ke trip ini</string>
     <string name="share_empty_title">Trip ini belum punya foto</string>
@@ -248,7 +252,7 @@
     <string name="stamp_ok">Mantap!</string>
 
     <!-- Statistik -->
-    <string name="stats_header_title">Jejak Perjalanan</string>
+    <string name="stats_header_title">Statistik 📊</string>
     <string name="stats_header_subtitle">Lihat seberapa jauh kamu melangkah</string>
 
     <string name="stats_empty_title">Belum ada jejak</string>
@@ -300,7 +304,7 @@
     <string name="settings_delete_done">Semua data sudah dihapus.</string>
     <string name="settings_action_failed">Gagal. Coba lagi.</string>
     <string name="settings_about">Final project Pemrograman Mobile • Peta © OpenStreetMap contributors • AI: ML Kit &amp; Gemini</string>
-    <string name="settings_header_title">Pengaturan</string>
+    <string name="settings_header_title">Pengaturan ⚙️</string>
     <string name="settings_header_subtitle">Atur SnapMap sesuai gayamu</string>
     <string name="gemini_status_title">AI Cloud (Gemini)</string>
     <string name="gemini_key_configured">API key terpasang dan siap dipakai.</string>

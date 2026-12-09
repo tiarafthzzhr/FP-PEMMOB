@@ -74,6 +74,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.snapmap.app.R
+import androidx.compose.foundation.clickable
+import com.snapmap.app.ui.theme.Lilac
 import com.snapmap.app.ui.components.doodle
 import com.snapmap.app.ui.components.AnimatedHeroIcon
 import com.snapmap.app.ui.components.HeroHeader
@@ -93,6 +95,8 @@ fun TripsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showStartDialog by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<TripCard?>(null) }
+    var confirmEndFirst by remember { mutableStateOf(false) }
+    var endActiveFirst by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val msgFailed = stringResource(R.string.trip_start_failed)
     val msgActive = stringResource(R.string.trip_active_exists)
@@ -120,6 +124,25 @@ fun TripsScreen(
                     icon = Icons.Filled.Luggage,
                 )
             }
+            // Tombol "＋ Mulai trip baru" selalu ada (sama dengan web)
+            item(key = "start") {
+                val interaction = remember { MutableInteractionSource() }
+                Box(
+                    Modifier
+                        .padding(horizontal = 20.dp)
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .pressScale(interaction, 0.96f)
+                        .doodle(RoundedCornerShape(16.dp))
+                        .background(Lilac, RoundedCornerShape(16.dp))
+                        .clickable(interactionSource = interaction, indication = null) {
+                            if (state.hasActiveTrip) confirmEndFirst = true else showStartDialog = true
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("＋ " + stringResource(R.string.trip_start_new), style = MaterialTheme.typography.titleMedium, color = Color.White)
+                }
+            }
             item(key = "passport") {
                 StaggeredItem(0, Modifier.padding(horizontal = 20.dp)) {
                     PassportCard(state.stampCount, state.landmarkCount, onOpenPassport)
@@ -141,36 +164,31 @@ fun TripsScreen(
             }
         }
 
-        AnimatedVisibility(
-            visible = !state.isLoading && !state.hasActiveTrip,
-            enter = scaleIn(),
-            exit = scaleOut(),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp),
-        ) {
-            val interaction = remember { MutableInteractionSource() }
-            ExtendedFloatingActionButton(
-                onClick = { showStartDialog = true },
-                interactionSource = interaction,
-                modifier = Modifier.pressScale(interaction, 0.9f),
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = MaterialTheme.colorScheme.onSecondary,
-                shape = RoundedCornerShape(20.dp),
-                icon = { Icon(Icons.Filled.Add, null) },
-                text = { Text(stringResource(R.string.trip_start)) },
-            )
-        }
-
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 88.dp))
+    }
+
+    if (confirmEndFirst) {
+        val active = state.trips.firstOrNull { it.isActive }
+        AlertDialog(
+            onDismissRequest = { confirmEndFirst = false },
+            title = { Text(stringResource(R.string.trip_active_confirm_title)) },
+            text = { Text(stringResource(R.string.trip_active_confirm_body, active?.trip?.title ?: "")) },
+            confirmButton = {
+                TextButton(onClick = { confirmEndFirst = false; endActiveFirst = true; showStartDialog = true }) {
+                    Text(stringResource(R.string.trip_active_confirm_ok))
+                }
+            },
+            dismissButton = { TextButton(onClick = { confirmEndFirst = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
     }
 
     if (showStartDialog) {
         StartTripDialog(
-            onDismiss = { showStartDialog = false },
+            onDismiss = { showStartDialog = false; endActiveFirst = false },
             onStart = { title, desc ->
                 showStartDialog = false
-                viewModel.startTrip(title, desc)
+                viewModel.startTrip(title, desc, endActiveFirst)
+                endActiveFirst = false
             },
         )
     }

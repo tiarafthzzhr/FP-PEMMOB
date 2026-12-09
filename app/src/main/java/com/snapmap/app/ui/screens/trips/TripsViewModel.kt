@@ -74,8 +74,15 @@ class TripsViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TripsUiState())
 
-    fun startTrip(title: String, description: String) {
+    /** [endActiveFirst] = trip yang masih aktif diakhiri dulu (pengguna sudah konfirmasi). */
+    fun startTrip(title: String, description: String, endActiveFirst: Boolean = false) {
         viewModelScope.launch {
+            if (endActiveFirst) {
+                uiState.value.trips.firstOrNull { it.trip.isActive }?.let { active ->
+                    tripRepository.endTrip(active.trip.id)
+                    serviceController.stop()
+                }
+            }
             tripRepository.startTrip(title, description)
                 .onSuccess { id ->
                     serviceController.start()
