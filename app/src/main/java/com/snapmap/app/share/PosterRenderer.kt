@@ -45,9 +45,9 @@ data class TripPosterData(
  */
 object PosterRenderer {
     private const val W = 1080
-    private val TEAL = Color.parseColor("#0F766E")
-    private val TEAL_LIGHT = Color.parseColor("#14B8A6")
-    private val ORANGE = Color.parseColor("#F97316")
+    private val TEAL = Color.parseColor("#C2185B") // berry pink
+    private val TEAL_LIGHT = Color.parseColor("#FF6FAE")
+    private val ORANGE = Color.parseColor("#FF3D8B") // hot pink
     private val INK = Color.parseColor("#1C1917")
     private val MUTED = Color.parseColor("#78716C")
     private val PAPER = Color.parseColor("#FAFAF9")

@@ -108,7 +108,7 @@ fun AnimatedHeroIcon(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     size: Dp = 112.dp,
-    gradient: List<Color> = listOf(MaterialTheme.colorScheme.secondary, Color(0xFFFB923C)),
+    gradient: List<Color> = listOf(MaterialTheme.colorScheme.secondary, Color(0xFFFF8CC0)),
     ringColor: Color = Color.White,
 ) {
     val transition = rememberInfiniteTransition(label = "hero")

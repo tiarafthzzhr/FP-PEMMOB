@@ -190,7 +190,10 @@ class TripTrackingService : Service() {
     private fun updateNotification(title: String, steps: Int, photos: Int) {
         val notification = NotificationHelper.tripNotification(this, tripId, title, steps, photos)
         // Android 13+: tanpa izin notifikasi, update diam-diam dilewati (service tetap berjalan)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !granted(Manifest.permission.POST_NOTIFICATIONS)) return
+        // (cek langsung dengan checkSelfPermission agar dikenali lint MissingPermission)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
         runCatching { NotificationManagerCompat.from(this).notify(NotificationHelper.ID_TRIP, notification) }
     }
 

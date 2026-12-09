@@ -2,31 +2,35 @@ package com.snapmap.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Palet identitas SnapMap (Bagian 12)
-val Teal700 = Color(0xFF0F766E)
-val Teal200 = Color(0xFF5EEAD4)
-val Teal900 = Color(0xFF134E4A)
-val Teal50 = Color(0xFFCCFBF1)
+// Palet identitas SnapMap: pink (senada dengan versi web)
+// Utama: berry pink (kontras cukup untuk teks putih)
+val Berry700 = Color(0xFFC2185B)
+val Berry200 = Color(0xFFF48FB1)
+val Berry900 = Color(0xFF5A2346)   // "tinta" gelap, sama dengan web
+val Berry50 = Color(0xFFFCE4EC)
+val BerryDeep = Color(0xFF8E1F55)
 
-val Orange500 = Color(0xFFF97316)
-val Orange300 = Color(0xFFFDBA74)
-val Orange100 = Color(0xFFFFEDD5)
-val Orange900 = Color(0xFF7C2D12)
+// Aksen: hot pink (tombol aksi seperti Ambil Foto)
+val Rose500 = Color(0xFFFF3D8B)
+val Rose300 = Color(0xFFFF8CC0)
+val Rose100 = Color(0xFFFFE0EE)
+val Rose900 = Color(0xFF7A1F4E)
 
-val Stone50 = Color(0xFFFAFAF9)   // background terang
-val Stone100 = Color(0xFFF5F5F4)
-val Stone200 = Color(0xFFE7E5E4)
-val Stone500 = Color(0xFF78716C)
-val Stone700 = Color(0xFF44403C)
-val Stone800 = Color(0xFF292524)
-val Stone900 = Color(0xFF1C1917)  // background gelap
+// Netral bernuansa pink
+val Blush50 = Color(0xFFFFF5F9)   // background terang (= --paper web)
+val Blush100 = Color(0xFFFDEAF2)
+val Blush200 = Color(0xFFF6D3E3)
+val Blush500 = Color(0xFF9A5A80)
+val Blush700 = Color(0xFF6B3A57)
+val Plum800 = Color(0xFF2E1C26)
+val Plum900 = Color(0xFF1E1219)   // background gelap
 
 val ErrorRed = Color(0xFFDC2626)
 val ErrorRedLight = Color(0xFFF87171)
 
 // Gradien header (hero)
-val HeroLight = listOf(Color(0xFF0F766E), Color(0xFF0D9488), Color(0xFF14B8A6))
-val HeroDark = listOf(Color(0xFF0B3B38), Color(0xFF115E59), Color(0xFF0F766E))
+val HeroLight = listOf(Color(0xFFC2185B), Color(0xFFE8457F), Color(0xFFFF6FAE))
+val HeroDark = listOf(Color(0xFF3D0F26), Color(0xFF6A1B44), Color(0xFF8E1F55))
 
 // Warna ilustrasi peta (placeholder Fase 0)
 val MapLandLight = Color(0xFFEEF2EE)

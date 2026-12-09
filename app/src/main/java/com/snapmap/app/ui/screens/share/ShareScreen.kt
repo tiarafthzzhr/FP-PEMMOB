@@ -279,7 +279,7 @@ private fun PolaroidIllustration() {
         Box(
             Modifier
                 .size(56.dp)
-                .background(Brush.verticalGradient(listOf(Color(0xFF7DD3FC), Color(0xFF5EEAD4), Color(0xFF0F766E))))
+                .background(Brush.verticalGradient(listOf(Color(0xFFFFD6E8), Color(0xFFFF9FC9), Color(0xFFC2185B))))
         )
     }
 }
@@ -327,7 +327,7 @@ private fun OriginalIllustration() {
             lineTo(size.width * 0.9f, size.height * 0.8f)
             close()
         }
-        drawPath(mountain, Color(0xFFF97316))
+        drawPath(mountain, Color(0xFFFF3D8B))
         drawCircle(Color(0xFFFDBA74), size.minDimension * 0.1f, Offset(size.width * 0.72f, size.height * 0.25f))
     }
 }

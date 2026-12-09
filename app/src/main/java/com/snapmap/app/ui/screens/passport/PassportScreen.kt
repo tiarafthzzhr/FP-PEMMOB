@@ -170,7 +170,7 @@ fun PassportScreen(onBack: () -> Unit, viewModel: PassportViewModel = hiltViewMo
 @Composable
 private fun StampTile(entry: PassportEntry, index: Int, onClick: () -> Unit) {
     val collected = entry.collectedAt != null
-    val palette = listOf(Color(0xFF0F766E), Color(0xFFF97316), Color(0xFF7C3AED), Color(0xFFDC2626), Color(0xFF2563EB))
+    val palette = listOf(Color(0xFFC2185B), Color(0xFFFF3D8B), Color(0xFF7C3AED), Color(0xFFDC2626), Color(0xFF2563EB))
     val color = if (collected) palette[index % palette.size] else MaterialTheme.colorScheme.outlineVariant
     Column(
         Modifier
