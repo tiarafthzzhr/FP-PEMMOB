@@ -85,6 +85,7 @@ import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapmap.app.R
+import com.snapmap.app.ui.components.doodle
 import com.snapmap.app.share.RouteStyle
 import com.snapmap.app.share.ShareImageStore
 import com.snapmap.app.ui.components.AddPhotoButtons
@@ -211,6 +212,7 @@ private fun OptionsList(state: ShareUiState, onSelect: (ShareFormat) -> Unit, ad
         if (state.isEmptyTrip) {
             // Trip kosong: beri jalan keluar, jangan hanya kartu yang tidak bisa ditekan
             Card(
+                modifier = Modifier.doodle(RoundedCornerShape(24.dp)),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
             ) {
@@ -255,10 +257,9 @@ private fun OptionCard(
     onClick: () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick),
+        modifier = Modifier.fillMaxWidth().padding(end = 4.dp, bottom = 4.dp).doodle(RoundedCornerShape(24.dp)).clickable(enabled = enabled, onClick = onClick),
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Row(
             Modifier.padding(16.dp).then(if (enabled) Modifier else Modifier.background(Color.Transparent)),

@@ -74,6 +74,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.snapmap.app.R
+import com.snapmap.app.ui.components.doodle
 import com.snapmap.app.ui.components.AnimatedHeroIcon
 import com.snapmap.app.ui.components.HeroHeader
 import com.snapmap.app.ui.components.StaggeredItem
@@ -196,7 +197,7 @@ private fun PassportCard(collected: Int, total: Int, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         interactionSource = interaction,
-        modifier = Modifier
+        modifier = Modifier.doodle(RoundedCornerShape(24.dp))
             .fillMaxWidth()
             .pressScale(interaction),
         shape = RoundedCornerShape(24.dp),
@@ -267,11 +268,11 @@ private fun TripCardView(card: TripCard, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         interactionSource = interaction,
-        modifier = Modifier
+        modifier = Modifier.doodle(RoundedCornerShape(24.dp))
             .fillMaxWidth()
             .pressScale(interaction),
         shape = RoundedCornerShape(24.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Box(

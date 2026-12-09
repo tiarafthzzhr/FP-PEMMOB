@@ -1,6 +1,6 @@
 // Service worker: simpan file aplikasi supaya SnapMap tetap terbuka walau sinyal lemah.
 // Tile peta OSM sengaja TIDAK di-cache massal (sesuai kebijakan penggunaan tile OSM).
-const CACHE = "snapmap-v6";
+const CACHE = "snapmap-v9";
 const SHELL = [
   "./",
   "index.html",

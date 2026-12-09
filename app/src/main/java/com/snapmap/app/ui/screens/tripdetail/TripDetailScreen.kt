@@ -86,6 +86,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.snapmap.app.R
+import com.snapmap.app.ui.components.doodle
 import com.snapmap.app.data.local.entity.PhotoEntryEntity
 import com.snapmap.app.domain.model.Mood
 import com.snapmap.app.ui.components.AddPhotoButtons
@@ -427,7 +428,8 @@ private fun TimelineRow(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 8.dp)
+                    .padding(bottom = 10.dp, end = 4.dp)
+                    .doodle(RoundedCornerShape(18.dp))
                     .clip(RoundedCornerShape(18.dp))
                     .combinedClickable(
                         onClick = onClick,
@@ -562,6 +564,7 @@ private fun SummaryCard(state: TripDetailUiState, onGenerate: () -> Unit) {
     if (state.photos.isEmpty()) return
     val summary = trip.aiSummary
     Card(
+        modifier = Modifier.doodle(RoundedCornerShape(20.dp)),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {

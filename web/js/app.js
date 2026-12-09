@@ -20,6 +20,48 @@ const fmtRange = (a, b) => (b ? (fmtDate(a) === fmtDate(b) ? fmtDate(a) : `${fmt
 const coordText = (e) => `${e.lat.toFixed(5)}, ${e.lng.toFixed(5)}`;
 const hasLoc = (e) => typeof e.lat === "number" && typeof e.lng === "number";
 
+// ---------- Paspor Surabaya: foto di dekat landmark = dapat stempel ----------
+const LANDMARKS = [
+  ["Tugu Pahlawan", "🏛️", -7.24585, 112.73782, 450],
+  ["Sampoerna", "🏠", -7.23099, 112.73426, 400],
+  ["Kapal Selam", "🚢", -7.26553, 112.75029, 400],
+  ["Al-Akbar", "🕌", -7.33638, 112.71518, 500],
+  ["Suramadu", "🌉", -7.18935, 112.77669, 1500],
+  ["KBS", "🦒", -7.29571, 112.73672, 500],
+  ["Balai Kota", "🏢", -7.25916, 112.74714, 400],
+  ["Jembatan Merah", "🌁", -7.23660, 112.73790, 400],
+];
+function distM(aLat, aLng, bLat, bLng) {
+  const r = Math.PI / 180;
+  const x = (bLng - aLng) * r * Math.cos(((aLat + bLat) / 2) * r);
+  const y = (bLat - aLat) * r;
+  return Math.sqrt(x * x + y * y) * 6371000;
+}
+const landmarkOf = (e) => (hasLoc(e) ? LANDMARKS.findIndex((l) => distM(e.lat, e.lng, l[2], l[3]) <= l[4]) : -1);
+const stampSet = () => new Set(entries.map(landmarkOf).filter((i) => i >= 0));
+
+// ---------- caption 3 gaya ----------
+function makeCaption(style, { place, takenAt, mood, tags }) {
+  const where = place ? place.split(",")[0] : "sini";
+  const h = new Date(takenAt || Date.now()).getHours();
+  const time = h < 5 ? "dini hari" : h < 11 ? "pagi" : h < 15 ? "siang" : h < 18 ? "sore" : "malam";
+  const tag = tags && tags.length ? tags[0] : null;
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const feel = { senang: ["seru", "menyenangkan"], tenang: ["tenang", "damai"], kagum: ["memukau", "bikin kagum"], capek: ["melelahkan tapi berkesan", "capek tapi puas"], sedih: ["sedikit sendu", "penuh rasa"] }[mood] || ["berkesan"];
+  if (style === "Santai") return pick([
+    `Mampir ke ${where} pas ${time}, vibes-nya ${pick(feel)} banget! ${tag ? "#" + tag + " " : ""}😎`,
+    `${time[0].toUpperCase() + time.slice(1)} ini healing dulu di ${where}. Rasanya ${pick(feel)}, wajib balik lagi sih ✨`,
+  ]);
+  if (style === "Suroboyoan") return pick([
+    `Rek, ${time} iki nang ${where} rasane ${pick(["apik pol", "mantep tenan", "josss"])}! Ojok lali mampir lek nang Suroboyo, cak 🔥`,
+    `Cak, ${where} ${time}-${time} ngene iki ancen ${pick(["ayu", "nyaman", "rame"])} rek. Gak rugi dolan mrene 😆`,
+  ]);
+  return pick([
+    `Suasana ${time} di ${where} terasa ${pick(feel)}. Momen ini saya abadikan sebagai bagian dari jurnal perjalanan.`,
+    `Kunjungan ${time} hari ini ke ${where} memberikan pengalaman yang ${pick(feel)}${tag ? `, terutama soal ${tag}` : ""}.`,
+  ]);
+}
+
 let entries = [];
 let trips = [];
 let filter = "all";
@@ -104,6 +146,7 @@ async function reload() {
   renderMapTab();
   renderTrips();
   renderSettings();
+  if ($("tab-stats").classList.contains("on")) renderStats();
 }
 const activeTrip = () => trips.find((t) => !t.endTime);
 const tripEntries = (tripId) => entries.filter((e) => e.tripId === tripId);
@@ -118,6 +161,7 @@ function showTab(name) {
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === "tab-" + name));
   document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
   if (name === "map") setTimeout(() => map.invalidateSize(), 50);
+  if (name === "stats") renderStats();
 }
 document.querySelectorAll("#nav button").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
 
@@ -193,7 +237,7 @@ function renderMapTab() {
   } else b.hidden = true;
 
   if (!entries.length) say("Belum ada foto nih. Tekan 📷 buat mulai, atau isi data contoh di tab Atur 💕");
-  else if ($("say").textContent.startsWith("Haii! Memuat")) say(`Ada ${entries.length} momen di petamu. Ketuk pin fotonya ya! 💕`);
+  else if (/^(Haii! Memuat|Belum ada foto)/.test($("say").textContent)) say(`Ada ${entries.length} momen di petamu. Ketuk pin fotonya ya! 💕`);
 }
 function fitVisible() {
   const pts = entries.filter((e) => hasLoc(e) && visible(e)).map((e) => [e.lat, e.lng]);
@@ -228,7 +272,7 @@ $("btnLocate").onclick = async () => {
     say("Lokasi belum bisa diambil. Izinkan akses lokasi di Safari ya 🙏");
   }
 };
-const TIPS = ["Ketuk chip di atas buat filter trip atau tag 🔍", "Mulai trip di tab Trip, foto baru otomatis masuk 🎒", "Bagikan trip jadi poster rute ala Google Maps 🗺️", "Pasang ke Layar Utama biar kayak aplikasi beneran 📱"];
+const TIPS = ["Tekan 📳 lalu goyang HP buat buka kamera cepat", "Kumpulin semua stempel Paspor Surabaya ya! 🏅", "Ketuk chip di atas buat filter trip atau tag 🔍","Mulai trip di tab Trip, foto baru otomatis masuk 🎒", "Bagikan trip jadi poster rute ala Google Maps 🗺️", "Pasang ke Layar Utama biar kayak aplikasi beneran 📱"];
 let tipIdx = 0;
 $("mascot").onclick = () => say(TIPS[tipIdx++ % TIPS.length]);
 
@@ -236,26 +280,243 @@ $("mascot").onclick = () => say(TIPS[tipIdx++ % TIPS.length]);
 // Tujuan foto berikutnya: null = dari peta; berisi id trip = ditambahkan dari halaman trip
 let pickTarget = null;
 /** Buka pemilih foto iPhone (Ambil Foto / Galeri). Harus dipanggil langsung dari ketukan. */
-function pickPhoto(tripId = null) {
+function pickPhoto(tripId = null, camera = false) {
   pickTarget = tripId;
-  const input = $("filePick");
+  const input = $(camera ? "camPick" : "filePick");
   input.value = "";
   input.click();
 }
-$("btnAdd").onclick = () => pickPhoto(null);
-$("filePick").onchange = async (ev) => {
+$("btnAdd").onclick = () => openCamera(null);
+$("btnGallery").onclick = () => pickPhoto(null, false);
+const onPicked = async (ev) => {
   const file = ev.target.files && ev.target.files[0];
   const tripId = pickTarget;
   pickTarget = null;
   if (file) openEditor({ file, tripId, stay: !!tripId });
   ev.target.value = "";
 };
+$("filePick").onchange = onPicked;
+$("camPick").onchange = onPicked;
+
+// ---------- layar kamera (sama dengan prototipe): kompas, kiblat, lokasi, cahaya ----------
+const KAABA = [21.4225, 39.8262];
+function qiblaBearing(lat, lng) {
+  const r = Math.PI / 180;
+  const p1 = lat * r, p2 = KAABA[0] * r, dl = (KAABA[1] - lng) * r;
+  const y = Math.sin(dl) * Math.cos(p2);
+  const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+  return (Math.atan2(y, x) / r + 360) % 360;
+}
+/** Pemandangan kartun Tugu Pahlawan: dipakai bila kamera tidak bisa dibuka (laptop / izin ditolak). */
+function cartoonScene() {
+  let s = `<rect width="720" height="740" fill="#ffc8dd"/><rect width="720" height="420" fill="#ffd6f0"/><circle cx="560" cy="160" r="50" fill="#ffc2dc" stroke="#5a2346" stroke-width="4"/>`;
+  [[80, 90], [300, 60], [480, 110]].forEach((c) => (s += `<g fill="#fff" stroke="#5a2346" stroke-width="3"><ellipse cx="${c[0]}" cy="${c[1]}" rx="44" ry="20"/><ellipse cx="${c[0] + 30}" cy="${c[1] - 10}" rx="28" ry="18"/></g>`));
+  s += `<path d="M340 420L352 150 360 120 368 150 380 420Z" fill="#fff" stroke="#5a2346" stroke-width="4"/><rect x="300" y="410" width="120" height="30" fill="#e7e5e4" stroke="#5a2346" stroke-width="4"/>`;
+  [60, 170, 520, 630].forEach((x, i) => (s += `<rect x="${x}" y="${300 + (i % 2) * 30}" width="80" height="${120 - (i % 2) * 30}" fill="${["#b98cff", "#ff6fae", "#ff3d8b", "#5b8cff"][i]}" stroke="#5a2346" stroke-width="4"/>`));
+  return s + `<rect y="440" width="720" height="300" fill="#c8f7dc" stroke="#5a2346" stroke-width="4"/>`;
+}
+function compassSvg(hd, qibla) {
+  let s = `<circle cx="100" cy="100" r="90" fill="rgba(255,255,255,.85)" stroke="#5a2346" stroke-width="4"/><g transform="rotate(${-hd} 100 100)">`;
+  for (let i = 0; i < 36; i++) s += `<line x1="100" y1="14" x2="100" y2="${i % 9 ? 22 : 30}" stroke="#5a2346" stroke-width="${i % 9 ? 2 : 4}" stroke-linecap="round" transform="rotate(${i * 10} 100 100)"/>`;
+  ["U", "T", "S", "B"].forEach((l, i) => (s += `<text x="100" y="52" fill="${i ? "#5a2346" : "#ff3d8b"}" font-size="20" font-family="Baloo 2" font-weight="800" text-anchor="middle" transform="rotate(${i * 90} 100 100)">${l}</text>`));
+  s += `<text x="100" y="72" font-size="16" text-anchor="middle" transform="rotate(${qibla} 100 100)">🕋</text></g>`;
+  return s + `<path d="M100 2l10 20h-20z" fill="#b98cff" stroke="#5a2346" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="100" r="6" fill="#5a2346"/>`;
+}
+async function sceneBlob() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 740" width="1080" height="1110">${cartoonScene()}</svg>`;
+  const img = await loadImage(new Blob([svg], { type: "image/svg+xml" }));
+  const c = document.createElement("canvas");
+  c.width = 1080; c.height = 1110;
+  c.getContext("2d").drawImage(img, 0, 0, 1080, 1110);
+  return new Promise((r) => c.toBlob(r, "image/jpeg", 0.92));
+}
+
+/** Kamera di dalam aplikasi: video kamera belakang + kompas berputar mengikuti arah HP. */
+function openCamera(tripId = null) {
+  // Izin kompas (iPhone) dan kamera harus diminta langsung dari ketukan pengguna
+  let orientPerm = Promise.resolve("granted");
+  if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+    orientPerm = DeviceOrientationEvent.requestPermission().catch(() => "denied");
+  }
+  const streamP = navigator.mediaDevices && navigator.mediaDevices.getUserMedia
+    ? navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
+    : Promise.reject(new Error("no camera"));
+
+  let stream = null, closed = false, hd = 0, sensor = false, qibla = 294, pos = null, place = "", lightTimer = null, raf = 0;
+  const onOri = (e) => {
+    let h = null;
+    if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading; // iPhone
+    else if (e.absolute && e.alpha != null) h = 360 - e.alpha; // Android Chrome
+    if (h == null) return;
+    sensor = true;
+    hd = h;
+    paint();
+  };
+  const el = pushLayer("Kamera", "", {
+    onClose: () => {
+      closed = true;
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      window.removeEventListener("deviceorientationabsolute", onOri);
+      window.removeEventListener("deviceorientation", onOri);
+      clearInterval(lightTimer);
+    },
+  });
+  el.classList.add("camlayer");
+  el.innerHTML = `<div class="cam">
+    <svg class="scene" viewBox="0 0 720 740" preserveAspectRatio="xMidYMid slice">${cartoonScene()}</svg>
+    <video playsinline muted autoplay hidden></video>
+    <svg class="compass" viewBox="0 0 200 200"></svg>
+    <div class="ctop"><span class="pill" data-k="place">📍 Mencari lokasi…</span><span class="pill" data-k="dir">🧭 Utara 0°</span><span class="pill" data-k="light">☀️ Terang</span></div>
+    <button class="btn w cback" aria-label="Kembali">←</button>
+    <div class="camb"><span class="pill" data-k="qibla">🕋 294°</span><button class="shut" aria-label="Jepret"></button><span class="pill" data-k="hint">↔ geser</span></div>
+    <div class="cflash"></div>
+    <div class="cpolar"><div class="pph"></div><span></span></div>
+  </div>`;
+  const q = (s) => el.querySelector(s);
+  const pill = (k, t) => (q(`[data-k="${k}"]`).textContent = t);
+  const cam = q(".cam"), video = q("video"), scene = q(".scene");
+  q(".cback").onclick = () => popLayer();
+
+  function paint() {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const a = ((hd % 360) + 360) % 360;
+      q(".compass").innerHTML = compassSvg(a, qibla);
+      pill("dir", `🧭 ${dirName(a)} ${Math.round(a)}°`);
+      if (!stream) scene.style.transform = `translateX(${-(((hd + 180) % 360) - 180) * 1.2}px)`;
+    });
+  }
+  paint();
+
+  // Tanpa sensor kompas (laptop): geser layar ke kiri/kanan untuk memutar arah, seperti prototipe
+  let dragX = null, hd0 = 0;
+  cam.onpointerdown = (e) => { if (sensor || e.target.closest("button")) return; dragX = e.clientX; hd0 = hd; cam.setPointerCapture(e.pointerId); };
+  cam.onpointermove = (e) => { if (dragX === null) return; hd = hd0 - (e.clientX - dragX) * 0.6; paint(); };
+  cam.onpointerup = () => (dragX = null);
+
+  orientPerm.then((r) => {
+    if (r !== "granted" || closed) return;
+    window.addEventListener("deviceorientationabsolute", onOri);
+    window.addEventListener("deviceorientation", onOri);
+    setTimeout(() => { if (sensor && !closed) pill("hint", "🧭 sensor"); }, 1200);
+  });
+
+  streamP.then((s) => {
+    if (closed) { s.getTracks().forEach((t) => t.stop()); return; }
+    stream = s;
+    video.srcObject = s;
+    video.hidden = false;
+    scene.style.display = "none";
+    video.play().catch(() => {});
+    // Perkiraan cahaya dari kecerahan gambar kamera (browser tidak punya akses sensor cahaya)
+    const c = document.createElement("canvas");
+    c.width = c.height = 24;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    lightTimer = setInterval(() => {
+      if (!video.videoWidth) return;
+      g.drawImage(video, 0, 0, 24, 24);
+      const d = g.getImageData(0, 0, 24, 24).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const lum = sum / (d.length / 4);
+      pill("light", lum < 45 ? "🌙 Gelap" : lum < 100 ? "⛅ Redup" : "☀️ Terang");
+    }, 1000);
+  }).catch(() => {
+    if (!closed) say("Kamera belum diizinkan, jadi pakai mode kartun dulu ya 🎨");
+  });
+
+  currentPosition().then(async (p) => {
+    if (closed) return;
+    pos = p;
+    qibla = qiblaBearing(p.lat, p.lng);
+    pill("qibla", `🕋 ${Math.round(qibla)}°`);
+    paint();
+    const name = await reverseGeocode(p.lat, p.lng);
+    if (closed) return;
+    place = name || "";
+    pill("place", `📍 ${place ? place.split(",")[0] : coordText(p)}`);
+  }).catch(() => { if (!closed) pill("place", "📍 Lokasi belum ada"); });
+
+  q(".shut").onclick = async () => {
+    const btn = q(".shut");
+    if (btn.disabled) return;
+    btn.disabled = true;
+    q(".cflash").style.opacity = 1;
+    let blob;
+    try {
+      if (stream && video.videoWidth) {
+        const c = document.createElement("canvas");
+        c.width = video.videoWidth;
+        c.height = video.videoHeight;
+        c.getContext("2d").drawImage(video, 0, 0);
+        blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.92));
+      } else blob = await sceneBlob();
+    } catch (_) {
+      btn.disabled = false;
+      q(".cflash").style.opacity = 0;
+      toast("Gagal menjepret. Coba lagi 🙏");
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    setTimeout(() => {
+      q(".cflash").style.opacity = 0;
+      q(".pph").style.backgroundImage = `url(${url})`;
+      q(".cpolar span").textContent = (place ? place.split(",")[0] : "Momen baru") + " ✨";
+      q(".cpolar").classList.add("on");
+    }, 150);
+    const file = new File([blob], `snapmap-${Date.now()}.jpg`, { type: "image/jpeg" });
+    const heading = Math.round(((hd % 360) + 360) % 360);
+    setTimeout(() => {
+      popLayer();
+      setTimeout(() => openEditor({ file, tripId, stay: !!tripId, azimuth: heading, lat: pos && pos.lat, lng: pos && pos.lng, place: place || undefined }), 380);
+    }, 1300);
+  };
+}
+
+// ---------- goyang HP = kamera (akselerometer, ambang 2,7 G seperti versi Android) ----------
+let shakeOn = false;
+let lastShake = 0;
+function shakeUi() {
+  const a = $("app");
+  a.classList.remove("shake");
+  void a.offsetWidth;
+  a.classList.add("shake");
+  if (navigator.vibrate) try { navigator.vibrate(80); } catch (_) {}
+}
+function onMotion(ev) {
+  const g = ev.accelerationIncludingGravity;
+  if (!g || g.x == null) return;
+  const gForce = Math.sqrt(g.x * g.x + g.y * g.y + g.z * g.z) / 9.81;
+  if (gForce < 2.7 || Date.now() - lastShake < 1500 || stack.length || $("modal").classList.contains("on")) return;
+  lastShake = Date.now();
+  shakeUi();
+  // Browser hanya mengizinkan kamera dibuka dari ketukan, jadi tampilkan tombol besar
+  const m = modal(`<svg viewBox="0 0 74 84" width="80" height="90"><use href="#snappy"/></svg><h3 style="margin:4px 0">HP-mu digoyang! 📳</h3><p class="muted">Mau langsung motret momen ini?</p><div class="row"><button class="btn w" data-r="0">Nanti</button><button class="btn o" data-r="1">📷 Buka kamera</button></div>`);
+  m.querySelector('[data-r="0"]').onclick = closeModal;
+  m.querySelector('[data-r="1"]').onclick = () => { closeModal(); openCamera(null); };
+}
+$("btnShake").onclick = async () => {
+  shakeUi();
+  if (shakeOn) { say("Goyang HP-mu kencang, kamera langsung siap 📳"); return; }
+  try {
+    // iPhone (iOS 13+) wajib minta izin sensor gerak dari ketukan pengguna
+    if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+      if ((await DeviceMotionEvent.requestPermission()) !== "granted") throw new Error("denied");
+    }
+    if (typeof DeviceMotionEvent === "undefined") throw new Error("none");
+    window.addEventListener("devicemotion", onMotion);
+    shakeOn = true;
+    say("Sensor goyang aktif! Goyang HP buat buka kamera cepat 📳");
+  } catch (_) {
+    say("Sensor gerak tidak tersedia di browser ini. Pakai tombol 📷 ya");
+  }
+};
 
 /**
  * Editor entri. Mode baru: { file, tripId?, stay? } → baca EXIF, kecilkan foto, cari lokasi.
  * stay = tetap di halaman trip setelah simpan. Mode edit: { id }.
  */
-async function openEditor({ file, id, tripId, stay }) {
+async function openEditor({ file, id, tripId, stay, azimuth, lat, lng, place }) {
   const editing = id != null ? entries.find((e) => e.id === id) : null;
   const at = activeTrip();
   const draft = editing
@@ -271,6 +532,8 @@ async function openEditor({ file, id, tripId, stay }) {
     <div class="edmap" id="edMap" hidden><div id="edMapIn"></div><span class="edmap-hint">Ketuk untuk ubah lokasi</span></div>
     <input class="field" id="edTitle" maxlength="80" placeholder="Judul momen (mis. Sore di Tugu Pahlawan)">
     <textarea class="field" id="edNote" maxlength="1000" placeholder="Ceritain momen ini…"></textarea>
+    <div class="seg" id="edStyle"><button class="on">Formal</button><button>Santai</button><button>Suroboyoan</button></div>
+    <button class="btn y full" id="edAi" style="margin-bottom:6px">✨ Buatkan caption</button>
     <h3>Mood</h3><div class="moods" id="edMoods">${MOODS.map(([k, e]) => `<button data-m="${k}" aria-label="${k}">${e}</button>`).join("")}</div>
     <h3>Trip</h3><select class="field" id="edTrip"><option value="">Tanpa trip</option>${trips.map((t) => `<option value="${t.id}">${esc(t.title)}${t.endTime ? "" : " (aktif)"}</option>`).join("")}</select>
     <h3>Tag</h3><div class="tags" id="edTags"></div>
@@ -296,6 +559,33 @@ async function openEditor({ file, id, tripId, stay }) {
     if (t && !draft.tags.includes(t)) draft.tags.push(t);
     q("#edTagIn").value = "";
     paintTags();
+  };
+  // Caption otomatis 3 gaya (di web dibuat dari tempat, waktu, mood & tag; versi Android memakai Gemini)
+  let capStyle = "Formal";
+  q("#edStyle").querySelectorAll("button").forEach((b) => (b.onclick = () => {
+    capStyle = b.textContent;
+    q("#edStyle").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  }));
+  q("#edAi").onclick = () => {
+    const btn = q("#edAi");
+    const txt = makeCaption(capStyle, { place: draft.place, takenAt: draft.takenAt, mood: draft.mood, tags: draft.tags });
+    if (!q("#edTitle").value.trim() && draft.place) q("#edTitle").value = draft.place.split(",")[0];
+    btn.disabled = true;
+    btn.textContent = "🤔 Mikir dulu…";
+    q("#edNote").value = "";
+    let i = 0;
+    setTimeout(() => {
+      btn.textContent = "✍️ Nulis…";
+      const iv = setInterval(() => {
+        q("#edNote").value = txt.slice(0, (i += 2));
+        if (i >= txt.length) {
+          clearInterval(iv);
+          btn.disabled = false;
+          btn.textContent = "✨ Bikin ulang";
+          toast(`Caption gaya ${capStyle} siap! Bisa diedit sesukamu ✍️`);
+        }
+      }, 22);
+    }, 600);
   };
   q("#edTagAdd").onclick = addTag;
   q("#edTagIn").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); addTag(); } };
@@ -365,11 +655,13 @@ async function openEditor({ file, id, tripId, stay }) {
       const exif = await readExif(file);
       if (exif.takenAt) draft.takenAt = exif.takenAt;
       if (exif.azimuth != null) draft.azimuth = exif.azimuth;
+      else if (azimuth != null) draft.azimuth = azimuth; // arah kompas saat dijepret di layar kamera
       [newPhoto, newThumb] = await Promise.all([resize(file, 1600, 0.85), resize(file, 320, 0.8, true)]);
       previewUrl = URL.createObjectURL(newPhoto);
       q("#edPhoto").innerHTML = `<img src="${previewUrl}" alt="">`;
       q("#edSave").disabled = false;
       if (exif.lat != null) await setLoc(exif.lat, exif.lng, "dari foto");
+      else if (lat != null) await setLoc(lat, lng, "GPS kamera", place);
       else if (!exif.takenAt || Date.now() - exif.takenAt < 30 * 60 * 1000) await tryGps(); // baru dipotret → pakai GPS sekarang
       else paintLoc("📍 Foto lama tanpa lokasi. Pilih di peta ya");
     } catch (_) {
@@ -390,6 +682,7 @@ async function openEditor({ file, id, tripId, stay }) {
       updatedAt: Date.now(),
     };
     if (!editing) obj.createdAt = Date.now();
+    const stampsBefore = stampSet();
     try {
       if (!editing) {
         // Foto disimpan sebelum entri, supaya sinkron tidak pernah mengirim entri tanpa foto
@@ -400,6 +693,9 @@ async function openEditor({ file, id, tripId, stay }) {
       if (!editing) URL.revokeObjectURL(previewUrl);
       await reload();
       popLayer();
+      // Foto pertama di dekat landmark → stempel paspor baru
+      const li = landmarkOf(obj);
+      if (li >= 0 && !stampsBefore.has(li)) setTimeout(() => showStamp(li), 500);
       if (!editing && stay) {
         confetti();
         toast(obj.place ? `Ditambahkan ke trip · ${obj.place} 💕` : "Ditambahkan ke trip 💕");
@@ -581,9 +877,87 @@ function renderTrips() {
       return `<button class="trip ol" data-id="${t.id}"><div class="cv">${cover ? `<img src="${thumbUrl(cover.id)}" alt="">` : ""}${t.endTime ? "" : '<span class="act">● AKTIF</span>'}</div>
         <div class="bd"><b>${esc(t.title)}</b><span class="muted">${esc(fmtRange(t.startTime, t.endTime))}</span>
         <div class="st"><span>📷 ${list.length} foto</span>${km > 0 ? `<span>📏 ${kmText(km)}</span>` : ""}</div></div></button>`;
-    }).join("") : `<div class="empty card ol"><svg viewBox="0 0 74 84"><use href="#snappy"/></svg><h3>Belum ada trip</h3><p class="muted">Mulai trip, lalu setiap foto baru otomatis masuk ke trip itu.</p></div>`}`;
+    }).join("") : `<div class="empty card ol"><svg viewBox="0 0 74 84"><use href="#snappy"/></svg><h3>Belum ada trip</h3><p class="muted">Mulai trip, lalu setiap foto baru otomatis masuk ke trip itu.</p></div>`}
+    ${passportHtml()}`;
   if ($("tpNew")) $("tpNew").onclick = startTrip;
   body.querySelectorAll(".trip").forEach((b) => (b.onclick = () => openTrip(b.dataset.id)));
+}
+function passportHtml(fresh = -1) {
+  const got = stampSet();
+  return `<div class="card ol"><h3 style="margin:0">🏅 Paspor Surabaya <span style="float:right">${got.size}/${LANDMARKS.length}</span></h3>
+    <div class="muted" style="font-size:13px">Foto di dekat landmark = dapat stempel</div>
+    <div class="stamps">${LANDMARKS.map((l, i) => `<div class="stamp ${got.has(i) ? "got" : ""} ${i === fresh ? "new" : ""}"><i>${got.has(i) ? l[1] : "?"}</i>${esc(l[0])}</div>`).join("")}</div></div>`;
+}
+function showStamp(i) {
+  const l = LANDMARKS[i];
+  confetti();
+  const m = modal(`<div style="text-align:center"><svg viewBox="0 0 74 84" width="90" height="100"><use href="#snappy"/></svg><h2 style="margin:4px 0">Stempel baru!</h2><div style="font-weight:700">${esc(l[0])} masuk Paspor Surabaya ${l[1]}</div><div style="height:14px"></div><button class="btn y" id="okStamp">Yay, lucu banget! 💕</button></div>`);
+  m.querySelector("#okStamp").onclick = () => {
+    closeModal();
+    showTab("trips");
+    const box = $("tripsBody").querySelector(".stamps");
+    if (box) box.parentElement.outerHTML = passportHtml(i);
+    toast(`Stempel ${l[0]} ditempel! ${l[1]}`);
+  };
+}
+
+// ---------- statistik ----------
+function renderStats() {
+  const body = $("statsBody");
+  if (!body) return;
+  const km = trips.reduce((s, t) => s + pathM(tripEntries(t.id).filter(hasLoc)), 0);
+  const kpi = [[entries.length, "📸 Foto", "#ffd6ea"], [trips.length, "🎒 Trip", "#eadcff"], [stampSet().size, "🏅 Stempel", "#ffe4ef"], [km / 1000, "📏 km jalan", "#c7d7ff"]];
+  // foto per bulan, 6 bulan terakhir
+  const now = new Date();
+  const months = Array.from({ length: 6 }, (_, k) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - 5 + k, 1);
+    const n = entries.filter((e) => { const t = new Date(e.takenAt); return t.getFullYear() === d.getFullYear() && t.getMonth() === d.getMonth(); }).length;
+    return [d.toLocaleDateString("id-ID", { month: "short" }).replace(".", ""), n];
+  });
+  const maxM = Math.max(1, ...months.map((m) => m[1]));
+  const tagCount = {};
+  entries.forEach((e) => (e.tags || []).forEach((t) => (tagCount[t] = (tagCount[t] || 0) + 1)));
+  const tags = Object.entries(tagCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const dirs = new Array(8).fill(0);
+  entries.forEach((e) => { if (e.azimuth != null) dirs[Math.round((((e.azimuth % 360) + 360) % 360) / 45) % 8]++; });
+  const maxD = Math.max(...dirs);
+  let rose = `<circle cx="60" cy="60" r="54" fill="#fff" stroke="#5a2346" stroke-width="3"/>`;
+  dirs.forEach((v, i) => {
+    const R = 10 + (maxD ? v / maxD : 0) * 40;
+    rose += `<path d="M60 60L${60 - R * 0.33} ${60 - R * 0.94}A${R} ${R} 0 0 1 ${60 + R * 0.33} ${60 - R * 0.94}Z" fill="${v === maxD && v ? "#ff3d8b" : "#ff6fae"}" stroke="#5a2346" stroke-width="2" transform="rotate(${i * 45} 60 60)"/>`;
+  });
+  rose += `<text x="60" y="13" font-size="11" font-weight="800" text-anchor="middle" fill="#5a2346">U</text>`;
+  body.innerHTML = `<h2>Statistik 📊</h2>
+    <div class="kpis">${kpi.map((x, i) => `<div class="kpi ol" style="background:${x[2]}"><b data-n="${x[0]}" data-d="${i === 3 ? 1 : 0}">0</b><span>${x[1]}</span></div>`).join("")}</div>
+    <div class="card ol" style="margin-top:14px"><h3 style="margin:0">Foto per bulan</h3><div class="bars">${months.map((m) => `<div><span>${m[1]}</span><i data-h="${(m[1] / maxM) * 78 + 6}"></i>${esc(m[0])}</div>`).join("")}</div></div>
+    <div class="card ol"><h3 style="margin:0 0 4px">Tag terfavorit</h3>${tags.length ? tags.map((t) => `<div class="tagbar"><span>#${esc(t[0])}</span><em data-w="${(t[1] / tags[0][1]) * 100}"></em><span>${t[1]}</span></div>`).join("") : '<p class="muted" style="margin:0">Belum ada tag. Tambahkan tag di editor entri.</p>'}</div>
+    <div class="card ol" style="display:flex;gap:12px;align-items:center"><svg viewBox="0 0 120 120" width="116" height="116" style="flex:none">${rose}</svg><div><h3 style="margin:0">Arah favorit</h3><div style="font-size:14px">${maxD ? `Kamu paling sering motret menghadap <b>${DIRS[dirs.indexOf(maxD)]}</b> 🧭` : "Arah kamera tercatat dari foto berkompas (aplikasi Android) 🧭"}</div></div></div>`;
+  body.querySelectorAll(".kpi b").forEach((b) => {
+    const n = +b.dataset.n, dec = b.dataset.d === "1", t0 = performance.now();
+    const f = (t) => {
+      const p = Math.min(1, (t - t0) / 1000), v = n * (1 - (1 - p) ** 3);
+      b.textContent = dec ? v.toLocaleString("id-ID", { maximumFractionDigits: 1 }) : Math.round(v).toLocaleString("id-ID");
+      if (p < 1) requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  setTimeout(() => {
+    body.querySelectorAll(".bars i").forEach((el) => (el.style.height = el.dataset.h + "%"));
+    body.querySelectorAll(".tagbar em").forEach((el) => (el.style.width = el.dataset.w + "%"));
+  }, 60);
+}
+
+/** Sensor yang tersedia di HP/browser ini (deteksi fitur). */
+function sensorHtml() {
+  const s = [
+    ["📍 GPS", "geolocation" in navigator],
+    ["📷 Kamera", !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)],
+    ["🧭 Kompas", "DeviceOrientationEvent" in window],
+    ["📳 Akselerometer", "DeviceMotionEvent" in window],
+    ["💡 Cahaya", "AmbientLightSensor" in window],
+  ];
+  return `<div class="card ol"><h3 style="margin:0 0 6px">Sensor HP ini</h3>${s.map((x) => `<div class="set">${x[0]}<span class="tg ${x[1] ? "m" : "no"}">${x[1] ? "Ada ✓" : "Tidak ada"}</span></div>`).join("")}
+    <p class="muted" style="margin:6px 0 0;font-size:12px">Step counter & sensor cahaya hanya bisa dibaca di aplikasi Android.</p></div>`;
 }
 async function startTrip() {
   const title = await promptBox("Mulai trip baru", "", "Mulai 🚀", "mis. Jelajah Kota Lama");
@@ -617,7 +991,9 @@ async function openTrip(id) {
     <button class="btn full" id="tdAdd" style="margin-bottom:10px">📷 Tambah foto ke trip ini</button>
     <div class="row" style="margin-bottom:14px"><button class="btn" id="tdShare">📤 Bagikan</button><button class="btn y" id="tdRename">✏️ Ganti nama</button></div>
     ${located.length ? `<div class="tmap" id="tdMap"></div>
-      ${located.length > 1 ? `<div class="switch"><div>🛣️ Ikuti jalan (online)<small id="tdNote">Rute dihitung server OSRM. Matikan untuk garis lurus.</small></div><button class="sw ${followRoads ? "on" : ""}" id="tdFollow" aria-label="Ikuti jalan"></button></div>` : ""}` : '<p class="muted">Belum ada foto berlokasi di trip ini.</p>'}
+      ${located.length > 1 ? `<div class="switch"><div>🛣️ Ikuti jalan (online)<small id="tdNote">Rute dihitung server OSRM. Matikan untuk garis lurus.</small></div><button class="sw ${followRoads ? "on" : ""}" id="tdFollow" aria-label="Ikuti jalan"></button></div>` : ""}`
+      : t.endTime ? '<p class="muted">Belum ada foto berlokasi di trip ini.</p>'
+      : '<div class="tmap" id="tdMap"></div><p class="muted" id="tdHere">📡 Mencari posisimu…</p>'}
     <h3>Timeline</h3>
     ${days.length ? days.map((d) => `<div class="day">📅 ${esc(fmtDay(d.t))}</div>` + d.items.map((e) => {
       const n = located.indexOf(e);
@@ -664,6 +1040,21 @@ async function openTrip(id) {
       ev.currentTarget.classList.toggle("on", followRoads);
       drawRoute(m, routeLayer, located, followRoads, q("#tdNote"), (meters) => { q("#tdKm").textContent = "📏 " + kmText(meters); });
     };
+  });
+  // Trip aktif tanpa foto berlokasi: tampilkan titik posisi sekarang agar peta tidak kosong
+  else if (q("#tdHere")) afterOpen(async () => {
+    const m = L.map(q("#tdMap"), { zoomControl: false }).setView(SURABAYA, 13);
+    L.tileLayer(TILE_URL, { maxZoom: 19, attribution: ATTRIBUTION, crossOrigin: true }).addTo(m);
+    try {
+      const p = await currentPosition();
+      L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "", html: '<div class="udot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) }).addTo(m);
+      m.setView([p.lat, p.lng], 17);
+      q("#tdHere").textContent = "📍 Kamu di sini. Titik foto akan muncul setelah kamu menambah foto.";
+    } catch (e) {
+      q("#tdHere").textContent = e && e.code === 1
+        ? "Izin lokasi ditolak. Aktifkan lokasi untuk Safari/Chrome agar posisimu tampil."
+        : "Belum ada foto berlokasi di trip ini.";
+    }
   });
 }
 
@@ -882,8 +1273,9 @@ async function renderSettings() {
     }
   } catch (_) {}
   const user = getUser();
-  $("settingsBody").innerHTML = `<h2>Atur ⚙️</h2>
+  $("settingsBody").innerHTML = `<h2>Pengaturan ⚙️</h2>
     <div class="card ol" id="acct"></div>
+    ${sensorHtml()}
     <div class="card ol"><h3 style="margin-top:0">📱 Pasang di iPhone</h3>
       <p class="muted" style="margin:0">Buka di <b>Safari</b> → tombol <b>Bagikan</b> (kotak panah ke atas) → <b>Tambah ke Layar Utama</b>. SnapMap akan terbuka seperti aplikasi, dan datamu lebih aman tersimpan.</p></div>
     <div class="card ol"><h3 style="margin-top:0">💾 Data</h3>

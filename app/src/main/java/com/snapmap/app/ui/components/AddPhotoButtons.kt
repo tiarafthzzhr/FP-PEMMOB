@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -68,7 +69,7 @@ fun AddPhotoButtons(
         uri?.let { viewModel.import(it, onGalleryPhoto) }
     }
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Button(onClick = onCamera, modifier = Modifier.weight(1f).height(48.dp)) {
+        Button(onClick = onCamera, shape = RoundedCornerShape(16.dp), modifier = Modifier.weight(1f).height(48.dp).doodle(RoundedCornerShape(16.dp))) {
             Icon(Icons.Filled.PhotoCamera, null, Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.fab_camera))
@@ -76,7 +77,8 @@ fun AddPhotoButtons(
         FilledTonalButton(
             onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             enabled = !busy,
-            modifier = Modifier.weight(1f).height(48.dp),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.weight(1f).height(48.dp).doodle(RoundedCornerShape(16.dp)),
         ) {
             if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             else Icon(Icons.Filled.PhotoLibrary, null, Modifier.size(18.dp))

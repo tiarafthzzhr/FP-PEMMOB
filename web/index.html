@@ -27,16 +27,20 @@
     <div class="banner ol" id="banner" hidden></div>
     <div class="mascot" id="mascot"><svg viewBox="0 0 74 84" aria-hidden="true"><use href="#snappy"/></svg><div class="bubble" id="say">Haii! Memuat jurnalmu…</div></div>
     <div class="fabs">
+      <button class="btn w fab" id="btnShake" aria-label="Goyang HP untuk kamera">📳</button>
+      <button class="btn w fab" id="btnGallery" aria-label="Pilih dari galeri">🖼️</button>
       <button class="btn w fab" id="btnLocate" aria-label="Lokasi saya">🎯</button>
-      <button class="btn fab big" id="btnAdd" aria-label="Tambah foto">📷</button>
+      <button class="btn o fab big" id="btnAdd" aria-label="Kamera">📷</button>
     </div>
     <div class="sheet" id="sheet"></div>
   </section>
   <section class="tab" id="tab-trips"><div class="pad" id="tripsBody"></div></section>
+  <section class="tab" id="tab-stats"><div class="pad" id="statsBody"></div></section>
   <section class="tab" id="tab-settings"><div class="pad" id="settingsBody"></div></section>
   <nav id="nav">
     <button class="on" data-tab="map"><b>🗺️</b>Peta</button>
     <button data-tab="trips"><b>🎒</b>Trip</button>
+    <button data-tab="stats"><b>📊</b>Statistik</button>
     <button data-tab="settings"><b>⚙️</b>Atur</button>
   </nav>
 </div>
@@ -44,6 +48,7 @@
 <div id="modal"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="filePick" accept="image/*" class="vh" tabindex="-1" aria-hidden="true">
+<input type="file" id="camPick" accept="image/*" capture="environment" class="vh" tabindex="-1" aria-hidden="true">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <g id="snappy" stroke="#5a2346" stroke-width="3" stroke-linejoin="round">

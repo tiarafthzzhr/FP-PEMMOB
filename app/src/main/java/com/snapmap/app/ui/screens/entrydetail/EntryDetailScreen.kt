@@ -77,6 +77,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.snapmap.app.R
+import com.snapmap.app.ui.components.doodle
 import com.snapmap.app.data.local.entity.PhotoEntryEntity
 import com.snapmap.app.domain.model.Mood
 import com.snapmap.app.ui.components.StaggeredItem
@@ -214,6 +215,7 @@ fun EntryDetailScreen(
 
                 StaggeredItem(2) {
                     Card(
+                        modifier = Modifier.doodle(RoundedCornerShape(20.dp)),
                         shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                     ) {

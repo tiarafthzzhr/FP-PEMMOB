@@ -47,6 +47,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -56,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapmap.app.R
+import com.snapmap.app.ui.components.doodle
 import com.snapmap.app.ui.components.AnimatedHeroIcon
 import com.snapmap.app.ui.components.HeroHeader
 import com.snapmap.app.ui.components.SectionTitle
@@ -102,12 +104,12 @@ fun StatsScreen(onOpenPassport: () -> Unit = {}, viewModel: StatsViewModel = hil
             StaggeredItem(0, Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        CountCard(Icons.Filled.PhotoLibrary, state.photoCount, stringResource(R.string.stats_photos), Modifier.weight(1f))
-                        CountCard(Icons.Filled.Luggage, state.tripCount, stringResource(R.string.stats_trips), Modifier.weight(1f))
+                        CountCard(Icons.Filled.PhotoLibrary, state.photoCount, stringResource(R.string.stats_photos), Modifier.weight(1f), Color(0xFFFFD6EA))
+                        CountCard(Icons.Filled.Luggage, state.tripCount, stringResource(R.string.stats_trips), Modifier.weight(1f), Color(0xFFEADCFF))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        CountCard(Icons.AutoMirrored.Filled.DirectionsWalk, state.totalSteps, stringResource(R.string.stats_steps), Modifier.weight(1f))
-                        DistanceCard(state.distanceKm, Modifier.weight(1f))
+                        CountCard(Icons.AutoMirrored.Filled.DirectionsWalk, state.totalSteps, stringResource(R.string.stats_steps), Modifier.weight(1f), Color(0xFFFFE4EF))
+                        DistanceCard(state.distanceKm, Modifier.weight(1f), Color(0xFFC7D7FF))
                     }
                 }
             }
@@ -156,6 +158,7 @@ fun StatsScreen(onOpenPassport: () -> Unit = {}, viewModel: StatsViewModel = hil
         item(key = "passport") {
             StaggeredItem(4, Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
                 Card(
+                    modifier = Modifier.doodle(RoundedCornerShape(24.dp)),
                     onClick = onOpenPassport,
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
@@ -183,27 +186,29 @@ fun StatsScreen(onOpenPassport: () -> Unit = {}, viewModel: StatsViewModel = hil
 
 /** Kartu angka dengan animasi menghitung naik dari 0. */
 @Composable
-private fun CountCard(icon: ImageVector, value: Int, label: String, modifier: Modifier = Modifier) {
+private fun CountCard(icon: ImageVector, value: Int, label: String, modifier: Modifier = Modifier, tint: Color = Color.Unspecified) {
     var target by remember { mutableStateOf(0) }
     LaunchedEffect(value) { target = value }
     val animated by animateIntAsState(target, tween(1200, easing = FastOutSlowInEasing), label = "count")
-    StatTile(icon, String.format(Locale.forLanguageTag("id-ID"), "%,d", animated), label, modifier)
+    StatTile(icon, String.format(Locale.forLanguageTag("id-ID"), "%,d", animated), label, modifier, tint)
 }
 
 @Composable
-private fun DistanceCard(km: Double, modifier: Modifier = Modifier) {
+private fun DistanceCard(km: Double, modifier: Modifier = Modifier, tint: Color = Color.Unspecified) {
     var target by remember { mutableStateOf(0f) }
     LaunchedEffect(km) { target = km.toFloat() }
     val animated by animateFloatAsState(target, tween(1200, easing = FastOutSlowInEasing), label = "km")
-    StatTile(Icons.Filled.Straighten, String.format(Locale.forLanguageTag("id-ID"), "%.1f km", animated), stringResource(R.string.stats_distance), modifier)
+    StatTile(Icons.Filled.Straighten, String.format(Locale.forLanguageTag("id-ID"), "%.1f km", animated), stringResource(R.string.stats_distance), modifier, tint)
 }
 
 @Composable
-private fun StatTile(icon: ImageVector, value: String, label: String, modifier: Modifier) {
+private fun StatTile(icon: ImageVector, value: String, label: String, modifier: Modifier, tint: Color = Color.Unspecified) {
+    // Warna pastel seperti kartu KPI di versi web (mode gelap tetap pakai warna permukaan)
+    val bg = if (tint != Color.Unspecified && !isSystemInDarkTheme()) tint else MaterialTheme.colorScheme.surfaceContainer
     Card(
-        modifier = modifier,
+        modifier = modifier.doodle(RoundedCornerShape(20.dp)),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = bg),
     ) {
         Column(Modifier.padding(16.dp)) {
             Box(
@@ -222,6 +227,7 @@ private fun StatTile(icon: ImageVector, value: String, label: String, modifier: 
 @Composable
 private fun StatsCard(title: String, content: @Composable () -> Unit) {
     Card(
+        modifier = Modifier.doodle(RoundedCornerShape(24.dp)),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {

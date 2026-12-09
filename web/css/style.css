@@ -181,4 +181,49 @@ textarea.field { min-height: 96px; resize: vertical; }
 .empty { text-align: center; padding: 30px 10px; }
 .empty svg { width: 90px; height: 100px; }
 .center-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); z-index: 500; pointer-events: none; font-size: 42px; filter: drop-shadow(2px 3px 0 var(--ink)); }
+/* ---------- tambahan sesuai prototipe artifact ---------- */
+.btn.o { background: var(--lilac); color: #fff; }
+.fab.big.o { background: var(--lilac); }
+#app.shake { animation: shk .5s; }
+@keyframes shk { 20% { transform: rotate(-3deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-2deg); } 80% { transform: rotate(1.5deg); } }
+.seg { display: flex; gap: 6px; margin-bottom: 10px; }
+.seg button { flex: 1; font: 800 13px "Baloo 2"; border: 3px solid var(--ink); border-radius: 14px; background: var(--card); padding: 6px 2px; cursor: pointer; min-height: 44px; }
+.seg button.on { background: var(--hot); color: #fff; box-shadow: 3px 3px 0 var(--ink); }
+.stamps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.stamp { aspect-ratio: 1; border-radius: 50%; border: 3px dashed var(--mut); display: grid; place-items: center; text-align: center; font: 800 10px/1.1 "Baloo 2"; color: var(--mut); padding: 4px; }
+.stamp i { font-style: normal; font-size: 20px; display: block; }
+.stamp.got { border: 3px solid var(--ink); background: var(--soft); color: var(--ink); transform: rotate(-10deg); box-shadow: 2px 2px 0 var(--ink); }
+.stamp.new { animation: stampin .6s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes stampin { from { transform: scale(2.2) rotate(30deg); opacity: 0; } }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kpi { border-radius: 20px; padding: 10px 12px; color: var(--ink); }
+.kpi b { font: 800 30px/1 "Baloo 2"; display: block; }
+.kpi span { font: 800 13px "Baloo 2"; }
+.bars { display: flex; align-items: flex-end; gap: 8px; height: 140px; margin-top: 8px; }
+.bars div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font: 800 12px "Baloo 2"; }
+.bars i { width: 100%; border: 3px solid var(--ink); border-radius: 10px 10px 4px 4px; background: var(--pink); height: 0; transition: height .9s cubic-bezier(.2, 1.5, .4, 1); }
+.bars div:last-child i { background: var(--lilac); }
+.tagbar { display: grid; grid-template-columns: 90px minmax(0, 1fr) 26px; gap: 8px; align-items: center; font: 800 14px "Baloo 2"; margin: 6px 0; }
+.tagbar em { height: 16px; border: 3px solid var(--ink); border-radius: 999px; background: var(--hot); display: block; width: 0; transition: width .9s cubic-bezier(.2, 1.4, .4, 1); }
+.set { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 3px dashed rgba(90, 35, 70, .15); font: 800 15px "Baloo 2"; }
+.set:last-child { border: 0; }
+.tg.no { background: #ffe4ef; }
+/* ---------- layar kamera (sama dengan prototipe) ---------- */
+.layer.camlayer { background: #5a2346; }
+.cam { position: absolute; inset: 0; overflow: hidden; background: #5a2346; color: #fff; touch-action: none; cursor: ew-resize; }
+.cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cam video[hidden] { display: none; }
+.cam .scene { position: absolute; top: 0; left: -50%; width: 200%; height: 100%; }
+.cam .compass { position: absolute; left: 50%; top: 42%; width: 190px; height: 190px; margin: -95px 0 0 -95px; z-index: 2; pointer-events: none; }
+.ctop { position: absolute; top: calc(var(--sat) + 10px); left: 10px; right: 10px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 3; }
+.cam .pill { background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 2px 10px; font: 800 12px "Baloo 2"; box-shadow: 2px 2px 0 var(--ink); white-space: nowrap; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; }
+.cback { position: absolute; top: calc(var(--sat) + 50px); left: 10px; z-index: 3; width: 44px; min-height: 44px; padding: 0; border-radius: 14px; }
+.camb { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-around; align-items: center; padding: 16px 10px calc(var(--sab) + 24px); z-index: 3; }
+.shut { width: 78px; height: 78px; border-radius: 50%; background: var(--soft); border: 5px solid var(--ink); box-shadow: 0 0 0 5px #fff, 5px 5px 0 5px var(--ink); cursor: pointer; padding: 0; }
+.shut:active { transform: scale(.9); }
+.cflash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 5; }
+.cpolar { position: absolute; left: 50%; top: 36%; width: 210px; margin-left: -105px; background: #fff; border: 3px solid var(--ink); padding: 10px 10px 30px; box-shadow: 6px 6px 0 var(--ink); z-index: 6; display: none; color: var(--ink); font: 800 16px "Baloo 2"; text-align: center; }
+.cpolar.on { display: block; animation: drop .7s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+.cpolar .pph { height: 160px; margin-bottom: 8px; border: 3px solid var(--ink); background: var(--soft) center/cover no-repeat; }
+@keyframes drop { from { transform: translateY(-300px) rotate(-30deg); } to { transform: rotate(-4deg); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -28,8 +28,17 @@ val Plum900 = Color(0xFF1E1219)   // background gelap
 val ErrorRed = Color(0xFFDC2626)
 val ErrorRedLight = Color(0xFFF87171)
 
+// Palet kartun doodle (sama persis dengan versi web / prototipe)
+val Ink = Color(0xFF5A2346)        // garis tepi & bayangan tegas
+val Pink = Color(0xFFFF6FAE)       // --pink
+val HotPink = Color(0xFFFF3D8B)    // --hot
+val SoftPink = Color(0xFFFFC2DC)   // --soft
+val Lilac = Color(0xFFB98CFF)      // --lilac
+val LilacSoft = Color(0xFFEADCFF)
+val Mint = Color(0xFFC8F7DC)
+
 // Gradien header (hero)
-val HeroLight = listOf(Color(0xFFC2185B), Color(0xFFE8457F), Color(0xFFFF6FAE))
+val HeroLight = listOf(Color(0xFFFF3D8B), Color(0xFFFF6FAE), Color(0xFFFF9CCC))
 val HeroDark = listOf(Color(0xFF3D0F26), Color(0xFF6A1B44), Color(0xFF8E1F55))
 
 // Warna ilustrasi peta (placeholder Fase 0)

@@ -140,7 +140,11 @@ class PhotoMarkerLayer(
     /** Gambar ulang marker; foto yang berdekatan dikelompokkan jika zoom < [CLUSTER_MAX_ZOOM]. */
     fun refresh() {
         if (mapView.width == 0 || mapView.height == 0) return
-        markersFolder.items.clear()
+        // Callback geser/zoom yang tertunda bisa datang setelah peta dilepas dari layar
+        // (pindah tab/kembali): daftar overlay sudah null, jadi lewati saja daripada crash.
+        if (!mapView.isAttachedToWindow) return
+        val items: MutableList<org.osmdroid.views.overlay.Overlay> = markersFolder.items ?: return
+        items.clear()
         val projection = mapView.projection
         val shouldCluster = clusteringEnabled && mapView.zoomLevelDouble < CLUSTER_MAX_ZOOM
         val groups: List<List<MapPhoto>> = if (shouldCluster) {

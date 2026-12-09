@@ -90,6 +90,12 @@ import com.snapmap.app.ui.components.map.MapPhoto
 import com.snapmap.app.ui.components.map.PhotoMarkerLayer
 import com.snapmap.app.ui.components.map.rememberMapView
 import com.snapmap.app.ui.components.pressScale
+import com.snapmap.app.ui.components.doodle
+import com.snapmap.app.ui.theme.Lilac
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.sp
 import com.snapmap.app.ui.screens.tripdetail.ConfirmDialog
 import com.snapmap.app.util.DateFormatter
 import kotlinx.coroutines.flow.StateFlow
@@ -268,40 +274,12 @@ fun MapScreen(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            val locInteraction = remember { MutableInteractionSource() }
-            SmallFloatingActionButton(
-                onClick = viewModel::locateMe,
-                interactionSource = locInteraction,
-                modifier = Modifier.pressScale(locInteraction, 0.85f),
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = MaterialTheme.colorScheme.primary,
-            ) { Icon(Icons.Filled.MyLocation, contentDescription = stringResource(R.string.map_my_location)) }
-
-            val galleryInteraction = remember { MutableInteractionSource() }
-            SmallFloatingActionButton(
-                onClick = {
-                    pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                },
-                interactionSource = galleryInteraction,
-                modifier = Modifier.pressScale(galleryInteraction, 0.85f),
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = MaterialTheme.colorScheme.primary,
-            ) {
-                if (state.isImporting) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                else Icon(Icons.Filled.AddPhotoAlternate, contentDescription = stringResource(R.string.fab_gallery))
+            // Gaya kartun doodle (sama dengan web): kotak putih bergaris tinta, kamera besar lilac
+            DoodleFab("🖼️", stringResource(R.string.fab_gallery), busy = state.isImporting) {
+                pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             }
-
-            val cameraInteraction = remember { MutableInteractionSource() }
-            ExtendedFloatingActionButton(
-                onClick = onOpenCamera,
-                interactionSource = cameraInteraction,
-                modifier = Modifier.pressScale(cameraInteraction, 0.9f),
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = MaterialTheme.colorScheme.onSecondary,
-                shape = RoundedCornerShape(20.dp),
-                icon = { Icon(Icons.Filled.PhotoCamera, contentDescription = null) },
-                text = { Text(stringResource(R.string.fab_camera)) },
-            )
+            DoodleFab("🎯", stringResource(R.string.map_my_location), onClick = viewModel::locateMe)
+            DoodleFab("📷", stringResource(R.string.fab_camera), big = true, onClick = onOpenCamera)
         }
 
         // Attribution OSM (wajib menurut lisensi tile OpenStreetMap)
@@ -429,6 +407,32 @@ private fun MapFilterChip(
         elevation = FilterChipDefaults.filterChipElevation(elevation = 4.dp),
         border = null,
     )
+}
+
+/** Tombol peta gaya stiker: emoji di kotak bergaris tinta + bayangan tegas. */
+@Composable
+private fun DoodleFab(
+    emoji: String,
+    description: String,
+    big: Boolean = false,
+    busy: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(if (big) 22.dp else 16.dp)
+    Box(
+        modifier = Modifier
+            .size(if (big) 68.dp else 52.dp)
+            .pressScale(interaction, 0.88f)
+            .doodle(shape)
+            .background(if (big) Lilac else Color.White, shape)
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+        else Text(emoji, fontSize = if (big) 30.sp else 22.sp)
+    }
 }
 
 @Composable

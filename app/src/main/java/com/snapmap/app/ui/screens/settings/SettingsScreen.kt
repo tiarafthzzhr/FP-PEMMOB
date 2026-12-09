@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapmap.app.R
+import com.snapmap.app.ui.components.doodle
 import com.snapmap.app.domain.model.CaptionStyle
 import com.snapmap.app.domain.model.ThemeMode
 import com.snapmap.app.ui.components.HeroHeader
@@ -245,6 +246,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
 private fun Section(index: Int, title: String, content: @Composable () -> Unit) {
     StaggeredItem(index, Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
         Card(
+            modifier = Modifier.doodle(RoundedCornerShape(24.dp)),
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         ) {

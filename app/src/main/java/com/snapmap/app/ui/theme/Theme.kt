@@ -13,24 +13,29 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
+// Terang = gaya kartun doodle web: hot pink, lilac, tinta #5A2346 di atas kertas #FFF5F9
 private val LightColors = lightColorScheme(
-    primary = Berry700,
+    primary = HotPink,
     onPrimary = Color.White,
-    primaryContainer = Berry50,
-    onPrimaryContainer = Berry900,
-    secondary = Rose500,
+    primaryContainer = SoftPink,
+    onPrimaryContainer = Ink,
+    secondary = Lilac,
     onSecondary = Color.White,
-    secondaryContainer = Rose100,
-    onSecondaryContainer = Rose900,
-    tertiary = Rose500,
+    secondaryContainer = LilacSoft,
+    onSecondaryContainer = Ink,
+    tertiary = Pink,
+    onTertiary = Color.White,
     background = Blush50,
-    onBackground = Berry900,
+    onBackground = Ink,
     surface = Blush50,
-    onSurface = Berry900,
-    surfaceVariant = Blush100,
-    onSurfaceVariant = Blush700,
+    onSurface = Ink,
+    surfaceVariant = Color(0xFFFFE4EF),
+    onSurfaceVariant = Blush500,
     surfaceContainer = Color.White,
-    outline = Blush500,
+    surfaceContainerLow = Color.White,
+    surfaceContainerHigh = Color.White,
+    outline = Ink,
+    outlineVariant = Color(0x405A2346),
     error = ErrorRed,
 )
 
@@ -55,11 +60,13 @@ private val DarkColors = darkColorScheme(
     error = ErrorRedLight,
 )
 
-// Sudut kartu membulat 16 dp (Bagian 12)
+// Sudut bulat besar ala stiker (sama dengan web: tombol 16, kartu 22, sheet 26)
 private val SnapMapShapes = Shapes(
-    small = RoundedCornerShape(8.dp),
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
     medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(26.dp),
 )
 
 /** Warna tambahan di luar skema Material (gradien header, ilustrasi peta). */

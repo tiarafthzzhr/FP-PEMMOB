@@ -94,6 +94,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.snapmap.app.R
+import com.snapmap.app.ui.components.doodle
 import com.snapmap.app.data.local.entity.TripEntity
 import com.snapmap.app.data.local.entity.isActive
 import com.snapmap.app.ui.components.StampDialog
@@ -338,6 +339,7 @@ private fun PhotoHeader(photoPath: String?, onBack: () -> Unit, isNew: Boolean) 
 @Composable
 private fun InfoCard(state: EntryEditorUiState, onUseCurrentLocation: () -> Unit, onPickOnMap: () -> Unit) {
     Card(
+        modifier = Modifier.doodle(RoundedCornerShape(20.dp)),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
