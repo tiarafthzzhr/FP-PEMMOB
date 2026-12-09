@@ -69,6 +69,9 @@ data class ShareUiState(
     val isSaving: Boolean = false,
 ) {
     val canMapPoster: Boolean get() = stops.isNotEmpty()
+    /** Trip tanpa foto: tampilkan ajakan menambah foto, bukan kartu yang mati semua. */
+    val isEmptyTrip: Boolean get() = isTrip && photos.isEmpty()
+    val tripId: Long? get() = trip?.id
     val coverPhoto: PhotoEntryEntity?
         get() = trip?.coverPhotoId?.let { id -> photos.firstOrNull { it.id == id } } ?: photos.firstOrNull()
 }
@@ -108,9 +111,17 @@ class ShareViewModel @Inject constructor(
 
     private suspend fun load() {
         if (tripId != Screen.NO_ID) {
-            val twp = tripRepository.observeTrip(tripId).first() ?: return _events.send(ShareEvent.NotFound)
-            val photos = twp.photosByTime
-            setLoaded(isTrip = true, title = twp.trip.title, photos = photos, trip = twp.trip)
+            // Diamati terus: foto yang baru ditambahkan dari layar ini langsung muncul saat kembali
+            tripRepository.observeTrip(tripId).collect { twp ->
+                if (twp == null) {
+                    _events.send(ShareEvent.NotFound)
+                    return@collect
+                }
+                val s = _state.value
+                if (s.isLoading || (s.step == ShareStep.OPTIONS && !s.isRendering)) {
+                    setLoaded(isTrip = true, title = twp.trip.title, photos = twp.photosByTime, trip = twp.trip)
+                }
+            }
         } else {
             val photo = photoRepository.getById(entryId) ?: return _events.send(ShareEvent.NotFound)
             val title = photo.title ?: photo.placeName ?: context.getString(R.string.detail_untitled)

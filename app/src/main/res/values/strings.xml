@@ -220,7 +220,11 @@
     <string name="trip_stat_steps">Langkah</string>
     <string name="trip_stat_distance">Jarak</string>
     <string name="trip_stat_duration">Durasi</string>
-    <string name="trip_no_photos">Belum ada foto di trip ini. Ambil foto saat trip aktif, atau pilih trip ini di editor entri.</string>
+    <string name="trip_no_photos">Belum ada foto di trip ini. Tekan tombol di atas untuk memotret atau memilih foto dari galeri.</string>
+    <string name="add_photo_gallery">Dari galeri</string>
+    <string name="trip_add_photo">Tambah foto ke trip ini</string>
+    <string name="share_empty_title">Trip ini belum punya foto</string>
+    <string name="share_empty_body">Tambahkan minimal satu foto dulu supaya bisa dibuat Polaroid atau Poster Rute.</string>
     <string name="trip_no_located_photos">Belum ada foto berlokasi di trip ini.</string>
     <string name="trip_cover">Sampul trip</string>
     <string name="trip_set_cover">Jadikan sampul</string>

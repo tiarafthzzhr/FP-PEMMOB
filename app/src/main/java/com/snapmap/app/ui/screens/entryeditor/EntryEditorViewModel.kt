@@ -106,6 +106,8 @@ class EntryEditorViewModel @Inject constructor(
 
     private val photoPathArg: String? = savedStateHandle[Screen.ARG_PHOTO_PATH]
     private val entryIdArg: Long = savedStateHandle[Screen.ARG_ENTRY_ID] ?: Screen.NO_ID
+    /** Trip tujuan bila foto ditambahkan dari halaman Trip (mengalahkan trip aktif). */
+    private val tripIdArg: Long = savedStateHandle[Screen.ARG_TRIP_ID] ?: Screen.NO_ID
 
     private val _uiState = MutableStateFlow(EntryEditorUiState())
     val uiState: StateFlow<EntryEditorUiState> = _uiState.asStateFlow()
@@ -170,9 +172,9 @@ class EntryEditorViewModel @Inject constructor(
                 longitude = d?.longitude,
                 accuracyMeters = d?.accuracyMeters,
                 activeTripTitle = activeTrip?.title,
-                // Jika ada trip aktif, entri otomatis masuk ke trip itu (Bagian 6.3)
+                // Dari halaman Trip → masuk ke trip itu; selain itu ke trip aktif (Bagian 6.3)
                 trips = trips,
-                selectedTripId = activeTrip?.id,
+                selectedTripId = tripIdArg.takeIf { id -> id != Screen.NO_ID && trips.any { it.id == id } } ?: activeTrip?.id,
                 azimuthDegrees = d?.azimuthDegrees,
                 lightLevel = d?.let { lightLevelOf(it.apertureFNumber, it.exposureTimeSec, it.iso, it.lightLux) },
                 photoMissing = path == null || !File(path).exists(),

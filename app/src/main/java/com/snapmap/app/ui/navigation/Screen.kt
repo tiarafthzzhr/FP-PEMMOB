@@ -21,11 +21,17 @@ sealed class Screen(val route: String) {
     data object Trips : Screen("trips")
     data object Stats : Screen("stats")
     data object Settings : Screen("settings")
-    data object Camera : Screen("camera")
+    /** Kamera. tripId opsional: foto langsung dimasukkan ke trip itu (dari halaman Trip). */
+    data object Camera : Screen("camera?$ARG_TRIP_ID={$ARG_TRIP_ID}") {
+        fun open(tripId: Long? = null) = if (tripId != null) "camera?$ARG_TRIP_ID=$tripId" else "camera"
+    }
 
-    /** Editor entri: entri baru (photoPath) atau mode edit (entryId). */
-    data object EntryEditor : Screen("entry_editor?$ARG_PHOTO_PATH={$ARG_PHOTO_PATH}&$ARG_ENTRY_ID={$ARG_ENTRY_ID}") {
-        fun newEntry(photoPath: String) = "entry_editor?$ARG_PHOTO_PATH=${Uri.encode(photoPath)}"
+    /** Editor entri: entri baru (photoPath, tripId opsional) atau mode edit (entryId). */
+    data object EntryEditor : Screen(
+        "entry_editor?$ARG_PHOTO_PATH={$ARG_PHOTO_PATH}&$ARG_ENTRY_ID={$ARG_ENTRY_ID}&$ARG_TRIP_ID={$ARG_TRIP_ID}"
+    ) {
+        fun newEntry(photoPath: String, tripId: Long? = null) =
+            "entry_editor?$ARG_PHOTO_PATH=${Uri.encode(photoPath)}" + (tripId?.let { "&$ARG_TRIP_ID=$it" } ?: "")
         fun edit(entryId: Long) = "entry_editor?$ARG_ENTRY_ID=$entryId"
     }
 

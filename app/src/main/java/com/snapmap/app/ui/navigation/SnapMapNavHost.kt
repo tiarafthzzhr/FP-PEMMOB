@@ -129,7 +129,7 @@ fun SnapMapNavHost(
                     onSavedMessageShown = { savedHandle[Screen.RESULT_ENTRY_SAVED] = null },
                     focusEntryFlow = savedHandle.getStateFlow<Long?>(Screen.RESULT_FOCUS_ENTRY, null),
                     onFocusConsumed = { savedHandle[Screen.RESULT_FOCUS_ENTRY] = null },
-                    onOpenCamera = { navController.navigate(Screen.Camera.route) { launchSingleTop = true } },
+                    onOpenCamera = { navController.navigate(Screen.Camera.open()) { launchSingleTop = true } },
                     onOpenEditor = { path -> navController.navigate(Screen.EntryEditor.newEntry(path)) },
                     onOpenDetail = { id -> navController.navigate(Screen.EntryDetail.of(id)) },
                     onOpenTrip = { id -> navController.navigate(Screen.TripDetail.of(id)) },
@@ -150,6 +150,8 @@ fun SnapMapNavHost(
                     onBack = { navController.popBackStack() },
                     onOpenEntry = { id -> navController.navigate(Screen.EntryDetail.of(id)) },
                     onShare = { id -> navController.navigate(Screen.Share.trip(id)) },
+                    onOpenCamera = { id -> navController.navigate(Screen.Camera.open(id)) { launchSingleTop = true } },
+                    onOpenEditor = { path, id -> navController.navigate(Screen.EntryEditor.newEntry(path, id)) },
                 )
             }
             composable(
@@ -159,7 +161,11 @@ fun SnapMapNavHost(
                     navArgument(Screen.ARG_TRIP_ID) { type = NavType.LongType; defaultValue = Screen.NO_ID },
                 ),
             ) {
-                ShareScreen(onBack = { navController.popBackStack() })
+                ShareScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenCamera = { id -> navController.navigate(Screen.Camera.open(id)) { launchSingleTop = true } },
+                    onOpenEditor = { path, id -> navController.navigate(Screen.EntryEditor.newEntry(path, id)) },
+                )
             }
             composable(Screen.Passport.route) {
                 PassportScreen(onBack = { navController.popBackStack() })
@@ -169,13 +175,18 @@ fun SnapMapNavHost(
 
             composable(
                 Screen.Camera.route,
+                arguments = listOf(
+                    navArgument(Screen.ARG_TRIP_ID) { type = NavType.LongType; defaultValue = Screen.NO_ID },
+                ),
                 deepLinks = listOf(navDeepLink { uriPattern = "snapmap://camera" }),
-            ) {
+            ) { camEntry ->
+                val camTripId = camEntry.arguments?.getLong(Screen.ARG_TRIP_ID, Screen.NO_ID)
+                    ?.takeIf { it != Screen.NO_ID }
                 CameraScreen(
                     onClose = { navController.popBackStack() },
                     onPhotoReady = { path ->
-                        // Kamera diganti editor agar tombol kembali dari editor langsung ke peta
-                        navController.navigate(Screen.EntryEditor.newEntry(path)) {
+                        // Kamera diganti editor agar tombol kembali dari editor langsung ke layar asal
+                        navController.navigate(Screen.EntryEditor.newEntry(path, camTripId)) {
                             popUpTo(Screen.Camera.route) { inclusive = true }
                         }
                     },
@@ -187,6 +198,7 @@ fun SnapMapNavHost(
                 arguments = listOf(
                     navArgument(Screen.ARG_PHOTO_PATH) { type = NavType.StringType; nullable = true; defaultValue = null },
                     navArgument(Screen.ARG_ENTRY_ID) { type = NavType.LongType; defaultValue = Screen.NO_ID },
+                    navArgument(Screen.ARG_TRIP_ID) { type = NavType.LongType; defaultValue = Screen.NO_ID },
                 ),
             ) { entry ->
                 val handle = entry.savedStateHandle
@@ -196,7 +208,9 @@ fun SnapMapNavHost(
                     onPickOnMap = { lat, lng -> navController.navigate(Screen.LocationPicker.of(lat, lng)) },
                     onSaved = { placeName ->
                         // Edit dari Detail → kembali ke Detail; entri baru → kembali ke Peta + snackbar
-                        if (navController.previousBackStackEntry?.destination?.route == Screen.EntryDetail.route) {
+                        // Ditambahkan dari halaman Trip / Bagikan → kembali ke sana
+                        val prevRoute = navController.previousBackStackEntry?.destination?.route
+                        if (prevRoute == Screen.EntryDetail.route || prevRoute == Screen.TripDetail.route || prevRoute == Screen.Share.route) {
                             navController.popBackStack()
                         } else {
                             val returnedToMap = navController.popBackStack(Screen.Map.route, inclusive = false)

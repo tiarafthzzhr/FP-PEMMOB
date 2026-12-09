@@ -87,6 +87,7 @@ import coil.request.ImageRequest
 import com.snapmap.app.R
 import com.snapmap.app.data.local.entity.PhotoEntryEntity
 import com.snapmap.app.domain.model.Mood
+import com.snapmap.app.ui.components.AddPhotoButtons
 import com.snapmap.app.ui.components.StaggeredItem
 import com.snapmap.app.ui.components.messageRes
 import com.snapmap.app.ui.components.shimmer
@@ -107,6 +108,8 @@ fun TripDetailScreen(
     onBack: () -> Unit,
     onOpenEntry: (entryId: Long) -> Unit,
     onShare: (tripId: Long) -> Unit,
+    onOpenCamera: (tripId: Long) -> Unit,
+    onOpenEditor: (photoPath: String, tripId: Long) -> Unit,
     viewModel: TripDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -225,7 +228,15 @@ fun TripDetailScreen(
             label = "tripTab",
         ) { selected ->
             if (selected == 0) {
-                Timeline(state, onOpenEntry, viewModel::setCover) {
+                Timeline(
+                    state, onOpenEntry, viewModel::setCover,
+                    addPhoto = {
+                        AddPhotoButtons(
+                            onCamera = { onOpenCamera(trip.id) },
+                            onGalleryPhoto = { path -> onOpenEditor(path, trip.id) },
+                        )
+                    },
+                ) {
                     SummaryCard(it, onGenerate = viewModel::generateSummary)
                 }
             } else {
@@ -314,12 +325,24 @@ private fun Timeline(
     state: TripDetailUiState,
     onOpenEntry: (Long) -> Unit,
     onSetCover: (Long) -> Unit,
+    addPhoto: @Composable () -> Unit,
     summaryCard: @Composable (TripDetailUiState) -> Unit,
 ) {
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
     ) {
+        item(key = "add_photo") {
+            Column(Modifier.padding(bottom = 12.dp)) {
+                Text(
+                    stringResource(R.string.trip_add_photo),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 6.dp),
+                )
+                addPhoto()
+            }
+        }
         item(key = "summary") {
             Box(Modifier.padding(bottom = 12.dp)) { summaryCard(state) }
         }

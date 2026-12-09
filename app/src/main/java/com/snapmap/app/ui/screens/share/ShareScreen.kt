@@ -87,6 +87,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.snapmap.app.R
 import com.snapmap.app.share.RouteStyle
 import com.snapmap.app.share.ShareImageStore
+import com.snapmap.app.ui.components.AddPhotoButtons
 import com.snapmap.app.ui.components.StaggeredItem
 import com.snapmap.app.ui.components.map.rememberMapView
 import com.snapmap.app.util.PermissionUtil
@@ -101,6 +102,8 @@ private const val ENTRY_MAP_RATIO = 960f / 580f
 @Composable
 fun ShareScreen(
     onBack: () -> Unit,
+    onOpenCamera: (tripId: Long) -> Unit,
+    onOpenEditor: (photoPath: String, tripId: Long) -> Unit,
     viewModel: ShareViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -168,7 +171,13 @@ fun ShareScreen(
                 label = "shareStep",
             ) { step ->
                 when (step) {
-                    ShareStep.OPTIONS -> OptionsList(state, viewModel::selectFormat)
+                    ShareStep.OPTIONS -> OptionsList(state, viewModel::selectFormat) {
+                        val id = state.tripId ?: return@OptionsList
+                        AddPhotoButtons(
+                            onCamera = { onOpenCamera(id) },
+                            onGalleryPhoto = { path -> onOpenEditor(path, id) },
+                        )
+                    }
                     ShareStep.MAP_SETUP -> MapSetup(state, viewModel::setFollowRoads, viewModel::renderWithMap)
                     ShareStep.PREVIEW -> Preview(
                         state = state,
@@ -187,7 +196,7 @@ fun ShareScreen(
 // ---------------- Langkah 1: pilihan bentuk ----------------
 
 @Composable
-private fun OptionsList(state: ShareUiState, onSelect: (ShareFormat) -> Unit) {
+private fun OptionsList(state: ShareUiState, onSelect: (ShareFormat) -> Unit, addPhoto: @Composable () -> Unit) {
     val mapTitle = if (state.isTrip) R.string.share_map_trip_title else R.string.share_map_entry_title
     val mapDesc = if (state.isTrip) R.string.share_map_trip_desc else R.string.share_map_entry_desc
     Column(
@@ -199,6 +208,24 @@ private fun OptionsList(state: ShareUiState, onSelect: (ShareFormat) -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (state.isEmptyTrip) {
+            // Trip kosong: beri jalan keluar, jangan hanya kartu yang tidak bisa ditekan
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.share_empty_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        stringResource(R.string.share_empty_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    addPhoto()
+                }
+            }
+        }
         StaggeredItem(0) {
             OptionCard(R.string.share_polaroid_title, R.string.share_polaroid_desc, enabled = state.coverPhoto != null,
                 illustration = { PolaroidIllustration() }) { onSelect(ShareFormat.POLAROID) }
